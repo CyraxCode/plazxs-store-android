@@ -1,0 +1,1194 @@
+﻿<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
+    <meta name="theme-color" content="#041833">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="assets/icon-192.png">
+    <link rel="icon" type="image/png" href="assets/icon-192.png">
+    <title>PLAZXS STORE | Inicio</title>
+    <script>document.documentElement.classList.add('js');</script>
+    <link rel="stylesheet" href="assets/tailwind.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #020c1b;
+            color: #eef7ff;
+            margin: 0;
+            overflow-x: hidden;
+        }
+        #storm-bg-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+            display: block;
+        }
+        /* Transición suave entre páginas */
+        html { background-color: #020c1b; }
+        body { transition: opacity .25s ease; }
+        .js body { opacity: 0; }
+        .js.page-ready body { opacity: 1; }
+        body.page-leaving { opacity: 0 !important; }
+
+        /* Pantalla de carga inicial */
+        #page-loader {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at 50% 42%, #062b57 0%, #020c1b 68%);
+            transition: opacity .55s ease, visibility .55s ease;
+        }
+        #page-loader.is-hidden { opacity: 0; visibility: hidden; }
+        .loader-logo {
+            width: min(62vw, 360px);
+            max-height: 52vh;
+            object-fit: contain;
+            animation: loaderPulse 1.9s ease-in-out infinite;
+            filter: drop-shadow(0 0 22px rgba(0, 229, 255, .35));
+        }
+        @keyframes loaderPulse {
+            0%, 100% { transform: scale(1); opacity: .9; }
+            50% { transform: scale(1.035); opacity: 1; }
+        }
+        .loader-bolt {
+            color: #eafcff;
+            font-size: 16px;
+            margin: 26px 0 10px;
+            filter: drop-shadow(0 0 10px rgba(0, 229, 255, .95));
+            animation: loaderBolt 1.1s ease-in-out infinite;
+        }
+        @keyframes loaderBolt {
+            0%, 100% { opacity: .5; transform: translateY(0); }
+            45% { opacity: 1; transform: translateY(-2px); }
+        }
+        .loader-track {
+            position: relative;
+            width: min(72vw, 300px);
+            height: 8px;
+            border-radius: 999px;
+            background: rgba(0, 229, 255, .12);
+            border: 1px solid rgba(0, 229, 255, .3);
+            overflow: hidden;
+        }
+        .loader-fill {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: -40%;
+            width: 38%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, rgba(0, 229, 255, 0), #00e5ff 55%, #dffcff);
+            box-shadow: 0 0 16px rgba(0, 229, 255, .85);
+            animation: loaderRun 1.15s cubic-bezier(.45, 0, .25, 1) infinite;
+        }
+        @keyframes loaderRun {
+            0% { left: -40%; }
+            100% { left: 110%; }
+        }
+        .loader-caption {
+            margin-top: 14px;
+            font-size: 11px;
+            letter-spacing: .18em;
+            text-transform: uppercase;
+            color: rgba(186, 230, 253, .7);
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #page-loader { transition: none; }
+            .loader-logo, .loader-bolt, .loader-fill { animation: none; }
+            .loader-fill { left: 31%; }
+        }
+
+        .content-layer { position: relative; z-index: 1; }
+        header.content-layer { position: sticky; top: 0; z-index: 50; }
+        .ocean-card {
+            background: linear-gradient(160deg, rgba(6, 30, 62, 0.74) 0%, rgba(3, 15, 34, 0.84) 100%);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(56, 189, 248, 0.24);
+            box-shadow: 0 14px 34px rgba(1, 9, 22, 0.45);
+        }
+        .ocean-card-sub {
+            background: rgba(3, 17, 38, 0.68);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(56, 189, 248, 0.18);
+        }
+        .hover-lift { transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+        .hover-lift:hover { transform: translateY(-3px); border-color: rgba(0,229,255,.55); box-shadow: 0 10px 24px rgba(0,180,255,.18); }
+
+        /* Rendimiento: sin desenfoques costosos en pantallas chicas ni con movimiento reducido */
+        @media (max-width: 1024px), (prefers-reduced-motion: reduce) {
+            .ocean-card, .ocean-card-sub,
+            header, footer, #account-menu, #mobile-menu,
+            .backdrop-blur-md, .backdrop-blur-sm {
+                -webkit-backdrop-filter: none !important;
+                backdrop-filter: none !important;
+            }
+        }
+        @media (max-width: 1024px) {
+            header, footer { background-color: rgba(2, 12, 27, 0.97) !important; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+    <!-- Pantalla de carga -->
+    <div id="page-loader" role="status" aria-live="polite" aria-label="Cargando tienda">
+        <img src="init.png" alt="PLAZXS STORE" class="loader-logo">
+        <div class="loader-bolt"><i class="fa-solid fa-bolt"></i></div>
+        <div class="loader-track"><div class="loader-fill"></div></div>
+        <div class="loader-caption">Cargando tienda…</div>
+    </div>
+
+    <!-- Fondo de tormenta animado (rayos) -->
+    <canvas id="storm-bg-canvas"></canvas>
+
+    <!-- Encabezado superior -->
+    <header class="content-layer sticky top-0 z-30 border-b border-cyan-400/20 bg-slate-950/75 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-4">
+            <a href="index.html" class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 sm:w-14 sm:h-14 flex-shrink-0">
+                    <img src="diam-nav.png" alt="PLAZXS STORE" class="w-full h-full object-contain" decoding="async">
+                </div>
+                <div class="min-w-0 leading-tight">
+                    <span class="block font-display font-bold text-sm sm:text-xl tracking-wide text-white truncate">PLAZXS STORE</span>
+                </div>
+            </a>
+
+            <nav class="hidden lg:flex items-center gap-6 text-sm font-medium text-sky-100/85">
+                <a href="index.html" class="text-[#00e5ff] transition-colors flex items-center gap-2">
+                    <i class="fa-solid fa-house text-[#00e5ff] text-xs"></i>
+                    <span>Inicio</span>
+                </a>
+                <a href="plazxs_store_diamantes.html#paso-paquetes" class="hover:text-[#00e5ff] transition-colors flex items-center gap-2">
+                    <i class="fa-regular fa-gem text-[#00e5ff] text-xs"></i>
+                    <span>Packs</span>
+                </a>
+                <a href="plazxs_store_diamantes.html#paso-jugador" class="hover:text-[#00e5ff] transition-colors flex items-center gap-2">
+                    <i class="fa-solid fa-bolt text-[#00e5ff] text-xs"></i>
+                    <span>Cómo comprar</span>
+                </a>
+                <a href="plazxs_store_diamantes.html#paso-pago" class="hover:text-[#00e5ff] transition-colors flex items-center gap-2">
+                    <i class="fa-regular fa-credit-card text-[#00e5ff] text-xs"></i>
+                    <span>Pago</span>
+                </a>
+            </nav>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="relative">
+                    <button type="button" id="btn-account-menu" onclick="toggleAccountMenu(event)"
+                        class="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 rounded-xl bg-[#00e5ff] hover:bg-cyan-300 text-slate-950 transition-all text-[11px] sm:text-sm font-bold cursor-pointer shadow-[0_6px_18px_rgba(0,229,255,0.2)] whitespace-nowrap">
+                        <i class="fa-regular fa-user"></i>
+                        <span class="hidden sm:inline">Mi cuenta</span>
+                        <span class="sm:hidden">Cuenta</span>
+                        <i class="hidden sm:inline fa-solid fa-chevron-down text-[10px] opacity-80"></i>
+                    </button>
+
+                    <div id="account-menu" class="hidden absolute right-0 top-full mt-2 w-56 rounded-xl bg-slate-950/95 border border-cyan-400/25 shadow-[0_12px_28px_rgba(1,9,22,0.55)] backdrop-blur-md overflow-hidden z-40">
+                        <div class="px-4 py-3 border-b border-cyan-400/10">
+                            <p id="account-menu-title" class="text-xs font-semibold text-white">Accedé a tu cuenta</p>
+                            <p id="account-menu-sub" class="text-[11px] text-sky-200/70 mt-0.5">Compras y seguimiento más rápido</p>
+                        </div>
+                        <div id="account-menu-guest">
+                            <button type="button" onclick="openAuthModal('login')" class="w-full text-left px-4 py-3 text-sm text-sky-100 hover:bg-cyan-500/10 hover:text-white transition-colors flex items-center gap-2 cursor-pointer">
+                                <i class="fa-solid fa-right-to-bracket text-[#00e5ff] w-4"></i>
+                                <span>Iniciar sesión</span>
+                            </button>
+                            <button type="button" onclick="openAuthModal('register')" class="w-full text-left px-4 py-3 text-sm text-sky-100 hover:bg-cyan-500/10 hover:text-white transition-colors flex items-center gap-2 border-t border-cyan-400/10 cursor-pointer">
+                                <i class="fa-solid fa-user-plus text-[#00e5ff] w-4"></i>
+                                <span>Registrarse</span>
+                            </button>
+                        </div>
+                        <div id="account-menu-user" class="hidden">
+                            <button type="button" onclick="handleLogout()" class="w-full text-left px-4 py-3 text-sm text-sky-100 hover:bg-cyan-500/10 hover:text-white transition-colors flex items-center gap-2 cursor-pointer">
+                                <i class="fa-solid fa-right-from-bracket text-[#00e5ff] w-4"></i>
+                                <span>Cerrar sesión</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" id="btn-mobile-menu" onclick="toggleMobileMenu(event)" aria-label="Abrir menú"
+                    class="lg:hidden w-10 h-10 rounded-xl bg-slate-950/85 hover:bg-slate-900 text-sky-100 border border-cyan-400/25 flex items-center justify-center transition-colors cursor-pointer">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Menú móvil -->
+        <div id="mobile-menu" class="hidden lg:hidden absolute left-0 right-0 top-full border-t border-cyan-400/20 max-h-[calc(100vh-72px)] overflow-y-auto shadow-[0_18px_40px_rgba(1,9,22,0.75)]" style="background-color:#04122a; z-index:60;">
+            <nav class="max-w-7xl mx-auto px-4 sm:px-6 py-3 space-y-1 text-sm font-medium text-sky-100/90">
+                <a href="index.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cyan-500/10">
+                    <i class="fa-solid fa-house text-[#00e5ff] w-4"></i>
+                    <span>Inicio</span>
+                </a>
+                <a href="plazxs_store_diamantes.html#paso-paquetes" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cyan-500/10">
+                    <i class="fa-regular fa-gem text-[#00e5ff] w-4"></i>
+                    <span>Packs</span>
+                </a>
+                <a href="plazxs_store_diamantes.html#paso-jugador" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cyan-500/10">
+                    <i class="fa-solid fa-bolt text-[#00e5ff] w-4"></i>
+                    <span>Cómo comprar</span>
+                </a>
+                <a href="plazxs_store_diamantes.html#paso-pago" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cyan-500/10">
+                    <i class="fa-regular fa-credit-card text-[#00e5ff] w-4"></i>
+                    <span>Pago</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+    <main class="content-layer flex-grow">
+        <!-- Hero -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-10 lg:pt-14">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-7 space-y-5">
+                    <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-full bg-cyan-500/15 border border-cyan-400/35 text-[11px] sm:text-xs font-bold text-[#00e5ff] leading-snug">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <span>Recarga segura • Entrega rápida • Soporte por WhatsApp</span>
+                    </div>
+
+                    <h1 class="font-display font-bold text-3xl sm:text-5xl lg:text-6xl text-white leading-[1.05] sm:leading-[1.02] tracking-tight">
+                        Tus <span class="text-[#00e5ff]">diamantes</span> de Free Fire, ahora más fácil y sencillo
+                    </h1>
+
+
+                    <div class="grid grid-cols-2 gap-2.5 pt-1 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
+                        <a href="plazxs_store_diamantes.html"
+                            class="px-2 sm:px-5 py-3 rounded-xl font-bold text-[11px] sm:text-sm bg-[#00e5ff] hover:bg-cyan-300 text-slate-950 transition-all shadow-[0_8px_24px_rgba(0,229,255,0.28)] inline-flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap">
+                            <i class="fa-solid fa-gem"></i>
+                            <span>Comprar diamantes</span>
+                        </a>
+                        <a href="https://wa.me/543854029322" target="_blank" rel="noopener noreferrer"
+                            class="px-2 sm:px-4 py-3 rounded-xl font-semibold text-[11px] sm:text-sm bg-slate-950/75 hover:bg-slate-900 text-sky-100 border border-cyan-400/30 transition-all inline-flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap">
+                            <i class="fa-brands fa-whatsapp text-emerald-400"></i>
+                            <span class="sm:hidden">WhatsApp</span>
+                            <span class="hidden sm:inline">Hablar por WhatsApp</span>
+                        </a>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-8 sm:pt-16">
+                        <div class="ocean-card-sub rounded-xl p-3.5 h-full flex flex-col">
+                            <div class="text-[#00e5ff] mb-1.5"><i class="fa-solid fa-bolt"></i></div>
+                            <p class="text-sm font-semibold text-white">Proceso rápido</p>
+                            <p class="text-xs text-sky-200/75 mt-1">Comprá en pocos pasos, sin vueltas.</p>
+                        </div>
+                        <div class="ocean-card-sub rounded-xl p-3.5 h-full flex flex-col">
+                            <div class="text-[#00e5ff] mb-1.5"><i class="fa-solid fa-lock"></i></div>
+                            <p class="text-sm font-semibold text-white">Pago confiable</p>
+                            <p class="text-xs text-sky-200/75 mt-1">Mercado Pago, Ualá o coordinación por WhatsApp.</p>
+                        </div>
+                        <div class="ocean-card-sub rounded-xl p-3.5 h-full flex flex-col">
+                            <div class="text-[#00e5ff] mb-1.5"><i class="fa-solid fa-headset"></i></div>
+                            <p class="text-sm font-semibold text-white">Soporte directo</p>
+                            <p class="text-xs text-sky-200/75 mt-1">Atención por WhatsApp: 543854029322.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5">
+                    <div class="ocean-card rounded-2xl p-6 sm:p-7">
+                        <div class="flex items-start justify-between gap-3 mb-5">
+                            <div>
+                                <p class="text-xs font-bold uppercase tracking-wider text-[#00e5ff]">Packs destacados</p>
+                                <h2 class="font-display font-bold text-2xl text-white mt-1">Elegí tu recarga</h2>
+                            </div>
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/25 text-[10px] font-bold uppercase tracking-wide text-sky-200">
+                                <span class="w-1.5 h-1.5 rounded-full bg-[#00e5ff]"></span>
+                                Precios en ARS
+                            </span>
+                        </div>
+
+                        <div class="space-y-3">
+                            <a href="plazxs_store_diamantes.html" class="ocean-card-sub hover-lift rounded-xl p-4 flex items-center gap-4 group">
+                                <div class="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-400/20 flex items-center justify-center flex-shrink-0">
+                                    <i class="fa-regular fa-gem text-[#00e5ff]"></i>
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <p class="font-bold text-white leading-tight">110 <span class="text-sky-200/80 font-semibold">Diamantes</span></p>
+                                    <p class="text-xs text-sky-200/65 mt-0.5">Ideal para empezar</p>
+                                </div>
+                                <div class="text-right flex-shrink-0">
+                                    <p class="font-display font-bold text-xl text-[#00e5ff] leading-none">$1.850</p>
+                                    <p class="text-[10px] text-sky-200/55 mt-1 uppercase tracking-wide">ARS</p>
+                                </div>
+                            </a>
+
+                            <a href="plazxs_store_diamantes.html" class="ocean-card-sub hover-lift rounded-xl p-4 flex items-center gap-4 group border border-cyan-400/35 relative">
+                                <span class="absolute -top-2 right-4 px-2 py-0.5 rounded-full bg-[#00e5ff] text-slate-950 text-[9px] font-extrabold uppercase tracking-wider">Más elegido</span>
+                                <div class="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center flex-shrink-0">
+                                    <i class="fa-solid fa-gem text-[#00e5ff]"></i>
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <p class="font-bold text-white leading-tight">451 <span class="text-sky-200/80 font-semibold">Diamantes</span></p>
+                                    <p class="text-xs text-sky-200/65 mt-0.5">El favorito de la tienda</p>
+                                </div>
+                                <div class="text-right flex-shrink-0">
+                                    <p class="font-display font-bold text-xl text-[#00e5ff] leading-none">$7.420</p>
+                                    <p class="text-[10px] text-sky-200/55 mt-1 uppercase tracking-wide">ARS</p>
+                                </div>
+                            </a>
+
+                            <a href="plazxs_store_diamantes.html" class="ocean-card-sub hover-lift rounded-xl p-4 flex items-center gap-4 group">
+                                <div class="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-400/20 flex items-center justify-center flex-shrink-0">
+                                    <i class="fa-regular fa-gem text-[#00e5ff]"></i>
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <p class="font-bold text-white leading-tight">2.398 <span class="text-sky-200/80 font-semibold">Diamantes</span></p>
+                                    <p class="text-xs text-sky-200/65 mt-0.5">Para cargar en grande</p>
+                                </div>
+                                <div class="text-right flex-shrink-0">
+                                    <p class="font-display font-bold text-xl text-[#00e5ff] leading-none">$34.000</p>
+                                    <p class="text-[10px] text-sky-200/55 mt-1 uppercase tracking-wide">ARS</p>
+                                </div>
+                            </a>
+                        </div>
+
+                        <a href="plazxs_store_diamantes.html#paso-paquetes" class="mt-5 w-full py-3.5 px-4 rounded-xl font-bold text-sm bg-[#00e5ff] hover:bg-cyan-300 text-slate-950 transition-all flex items-center justify-center gap-2 shadow-[0_8px_22px_rgba(0,229,255,0.2)]">
+                            <span>Ver todos los packs</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                        <p class="mt-3 text-center text-[11px] text-sky-200/55">Entrega rápida • Pago por Mercado Pago, Ualá o WhatsApp</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cómo funciona -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-14">
+            <div class="flex items-end justify-between gap-4 mb-5">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-[#00e5ff]">Cómo funciona</p>
+                    <h2 class="font-display font-bold text-3xl text-white mt-1">Comprar es muy fácil</h2>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="ocean-card rounded-2xl p-5 h-full flex flex-col">
+                    <div class="w-9 h-9 rounded-lg bg-[#00e5ff] text-slate-950 font-extrabold text-sm flex items-center justify-center mb-3">1</div>
+                    <h3 class="font-display font-bold text-xl text-white">Ingresá tu ID</h3>
+                    <p class="text-sm text-sky-200/80 mt-2">Escribís tu ID de Free Fire y confirmamos el nombre del jugador.</p>
+                </div>
+                <div class="ocean-card rounded-2xl p-5 h-full flex flex-col">
+                    <div class="w-9 h-9 rounded-lg bg-[#00e5ff] text-slate-950 font-extrabold text-sm flex items-center justify-center mb-3">2</div>
+                    <h3 class="font-display font-bold text-xl text-white">Elegí el pack</h3>
+                    <p class="text-sm text-sky-200/80 mt-2">Seleccionás la cantidad de diamantes o la tarjeta que querés.</p>
+                </div>
+                <div class="ocean-card rounded-2xl p-5 h-full flex flex-col">
+                    <div class="w-9 h-9 rounded-lg bg-[#00e5ff] text-slate-950 font-extrabold text-sm flex items-center justify-center mb-3">3</div>
+                    <h3 class="font-display font-bold text-xl text-white">Confirmá el pago</h3>
+                    <p class="text-sm text-sky-200/80 mt-2">Pagás por Mercado Pago, Ualá o coordinás por WhatsApp.</p>
+                </div>
+            </div>
+
+            <div class="mt-6">
+                <a href="plazxs_store_diamantes.html" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl font-bold text-sm bg-[#00e5ff] hover:bg-cyan-300 text-slate-950 transition-all shadow-[0_8px_24px_rgba(0,229,255,0.28)]">
+                    <span>Ir a la tienda</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+        </section>
+    </main>
+    <footer class="content-layer border-t border-cyan-400/20 bg-slate-950/75 backdrop-blur-md py-6 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-[11px] text-sky-200/55">
+            <p>© 2026 PLAZXS STORE. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <!-- Modal de cuenta (registro / inicio de sesión por código) -->
+    <div id="auth-modal" class="hidden fixed inset-0 z-[70] items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm" onclick="if(event.target===this)closeAuthModal()">
+        <div class="ocean-card w-full max-w-md rounded-2xl p-5 sm:p-6 border border-cyan-400/35 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-start justify-between gap-3 mb-4">
+                <div>
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-[#00e5ff]">Cuenta PLAZXS</p>
+                    <h3 id="auth-title" class="font-display font-bold text-2xl text-white mt-1">Crear cuenta</h3>
+                    <p id="auth-subtitle" class="text-xs text-sky-200/70 mt-1">Te enviamos un código a tu correo para verificar tu cuenta.</p>
+                </div>
+                <button type="button" onclick="closeAuthModal()" aria-label="Cerrar"
+                    class="w-9 h-9 rounded-lg bg-slate-900 hover:bg-slate-800 border border-cyan-400/20 text-sky-100 flex items-center justify-center cursor-pointer flex-shrink-0">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Paso 1: datos -->
+            <div id="auth-step-form" class="space-y-3">
+                <div id="auth-register-fields" class="space-y-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <label class="block">
+                            <span class="block text-xs font-semibold text-sky-100 mb-1.5">Nombre</span>
+                            <input id="auth-nombre" type="text" autocomplete="given-name" placeholder="Tu nombre"
+                                class="w-full px-3 py-2.5 rounded-xl bg-slate-950/85 border border-cyan-400/25 text-sm text-white placeholder-sky-200/35 focus:outline-none focus:border-cyan-400/60">
+                        </label>
+                        <label class="block">
+                            <span class="block text-xs font-semibold text-sky-100 mb-1.5">Apellido</span>
+                            <input id="auth-apellido" type="text" autocomplete="family-name" placeholder="Tu apellido"
+                                class="w-full px-3 py-2.5 rounded-xl bg-slate-950/85 border border-cyan-400/25 text-sm text-white placeholder-sky-200/35 focus:outline-none focus:border-cyan-400/60">
+                        </label>
+                    </div>
+                    <label class="block">
+                        <span class="block text-xs font-semibold text-sky-100 mb-1.5">Número de teléfono</span>
+                        <input id="auth-telefono" type="tel" autocomplete="tel" placeholder="Ej: 385 123 4567"
+                            class="w-full px-3 py-2.5 rounded-xl bg-slate-950/85 border border-cyan-400/25 text-sm text-white placeholder-sky-200/35 focus:outline-none focus:border-cyan-400/60">
+                    </label>
+                </div>
+
+                <label class="block">
+                    <span class="block text-xs font-semibold text-sky-100 mb-1.5">Correo electrónico</span>
+                    <input id="auth-email" type="email" autocomplete="email" placeholder="tu@correo.com"
+                        class="w-full px-3 py-2.5 rounded-xl bg-slate-950/85 border border-cyan-400/25 text-sm text-white placeholder-sky-200/35 focus:outline-none focus:border-cyan-400/60">
+                </label>
+
+                <p id="auth-form-error" class="hidden text-xs text-rose-300"></p>
+
+                <button type="button" id="auth-send-btn" onclick="submitAuthForm()"
+                    class="w-full py-3 px-4 rounded-xl font-bold text-sm bg-[#00e5ff] hover:bg-cyan-300 text-slate-950 transition-all shadow-[0_8px_22px_rgba(0,229,255,0.2)] cursor-pointer">
+                    Enviar código
+                </button>
+
+                <p class="text-[11px] text-sky-200/60 text-center">
+                    <span id="auth-switch-text">¿Ya tenés cuenta?</span>
+                    <button type="button" id="auth-switch-btn" onclick="toggleAuthMode()" class="text-[#00e5ff] hover:underline cursor-pointer font-semibold">Iniciar sesión</button>
+                </p>
+            </div>
+
+            <!-- Paso 2: código -->
+            <div id="auth-step-code" class="hidden space-y-3">
+                <div class="ocean-card-sub rounded-xl p-3.5">
+                    <p class="text-xs text-sky-100">Enviamos un código a <strong id="auth-code-email" class="text-white"></strong>.</p>
+                    <p class="text-[11px] text-sky-200/65 mt-1">Revisá tu bandeja de entrada (y spam).</p>
+                </div>
+
+                <label class="block">
+                    <span class="block text-xs font-semibold text-sky-100 mb-1.5">Código de verificación</span>
+                    <input id="auth-code" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="123456"
+                        class="w-full px-3 py-2.5 rounded-xl bg-slate-950/85 border border-cyan-400/25 text-sm text-white placeholder-sky-200/35 focus:outline-none focus:border-cyan-400/60 tracking-[0.2em]">
+                </label>
+
+                <p id="auth-code-error" class="hidden text-xs text-rose-300"></p>
+
+                <button type="button" id="auth-verify-btn" onclick="verifyAuthCode()"
+                    class="w-full py-3 px-4 rounded-xl font-bold text-sm bg-[#00e5ff] hover:bg-cyan-300 text-slate-950 transition-all shadow-[0_8px_22px_rgba(0,229,255,0.2)] cursor-pointer">
+                    Verificar y entrar
+                </button>
+
+                <button type="button" onclick="backToAuthForm()" class="w-full py-2.5 px-4 rounded-xl font-semibold text-xs bg-slate-900 hover:bg-slate-800 text-sky-100 border border-cyan-400/20 transition-all cursor-pointer">
+                    Cambiar correo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Botón flotante de soporte -->
+    <button type="button" id="support-fab" onclick="toggleSupportChat(event)" aria-label="Abrir soporte en línea"
+        class="fixed z-50 right-5 bottom-[4.5rem] sm:right-6 sm:bottom-12 w-14 h-14 rounded-full bg-[#00e5ff] hover:bg-cyan-300 text-slate-950 shadow-[0_10px_28px_rgba(0,229,255,0.35)] flex items-center justify-center transition-all hover:scale-105 cursor-pointer">
+        <i class="fa-solid fa-comments text-xl"></i>
+        <span class="sr-only">Soporte en línea</span>
+    </button>
+
+    <!-- Chat de soporte en línea -->
+    <div id="support-chat" class="hidden fixed z-50 left-3 right-3 bottom-12 sm:left-auto sm:right-6 sm:bottom-10 sm:w-[370px] h-[68vh] max-h-[500px] sm:h-[500px]" role="dialog" aria-label="Soporte en línea">
+        <div class="chat-shell flex flex-col h-full rounded-2xl overflow-hidden border border-cyan-400/25 bg-[#03101f] shadow-[0_22px_55px_rgba(1,9,22,0.8)]">
+            <div class="flex items-center gap-3 px-4 py-3 bg-[#061a33] border-b border-cyan-400/15">
+                <div class="relative w-9 h-9 flex-shrink-0 rounded-full bg-cyan-400/15 border border-cyan-400/40 flex items-center justify-center">
+                    <i class="fa-solid fa-headset text-[#00e5ff] text-sm"></i>
+                    <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#061a33]"></span>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <p class="text-sm font-bold text-white leading-tight">Soporte en línea</p>
+                    <p class="text-[11px] text-emerald-300 leading-tight">En línea ahora</p>
+                </div>
+                <button type="button" onclick="closeSupportChat()" aria-label="Cerrar chat"
+                    class="w-8 h-8 rounded-lg text-sky-200 hover:bg-slate-800/70 flex items-center justify-center transition-colors cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="support-messages" aria-live="polite" class="flex-1 overflow-y-auto px-3.5 py-3 space-y-2.5 bg-[#020c1b]"></div>
+
+            <div class="flex flex-wrap gap-1.5 px-3 py-2 bg-[#03101f] border-t border-cyan-400/10">
+                <button type="button" onclick="supportQuickReply('¿Cuáles son los precios?')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-900 text-sky-200 border border-cyan-400/25 hover:text-white hover:border-cyan-400/50 transition-colors cursor-pointer">Precios</button>
+                <button type="button" onclick="supportQuickReply('¿Qué medios de pago aceptan?')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-900 text-sky-200 border border-cyan-400/25 hover:text-white hover:border-cyan-400/50 transition-colors cursor-pointer">Medios de pago</button>
+                <button type="button" onclick="supportQuickReply('¿Cuánto tarda la entrega?')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-900 text-sky-200 border border-cyan-400/25 hover:text-white hover:border-cyan-400/50 transition-colors cursor-pointer">Entrega</button>
+                <button type="button" onclick="supportQuickReply('Quiero revisar el estado de mi pedido')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-900 text-sky-200 border border-cyan-400/25 hover:text-white hover:border-cyan-400/50 transition-colors cursor-pointer">Mi pedido</button>
+                <a href="https://wa.me/543854029322" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-400/30 hover:bg-emerald-500/20 transition-colors inline-flex items-center gap-1">
+                    <i class="fa-brands fa-whatsapp"></i> WhatsApp
+                </a>
+            </div>
+
+            <form onsubmit="sendSupportMessage(event)" class="flex items-center gap-2 px-3 py-2.5 bg-[#061a33] border-t border-cyan-400/15">
+                <input id="support-input" type="text" autocomplete="off" maxlength="300" placeholder="Escribí tu mensaje…"
+                    class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-950/80 border border-cyan-400/25 text-[13px] text-white placeholder-sky-200/40 focus:outline-none focus:border-cyan-400/60">
+                <button type="submit" aria-label="Enviar mensaje"
+                    class="flex-shrink-0 w-10 h-10 rounded-xl bg-[#00e5ff] hover:bg-cyan-300 text-slate-950 flex items-center justify-center transition-colors cursor-pointer">
+                    <i class="fa-solid fa-paper-plane text-sm"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        /* =====================================================================
+           EXPERIENCIA DE CARGA Y TRANSICIONES ENTRE PÁGINAS
+           ===================================================================== */
+        (function initPageExperience() {
+            // Fade de entrada
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => document.documentElement.classList.add('page-ready'));
+            });
+
+            // Pantalla de carga (logo + barra) al entrar/cambiar de página
+            const loader = document.getElementById('page-loader');
+            if (loader) {
+                const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                if (reduced) {
+                    loader.remove();
+                } else {
+                    let done = false;
+                    const finish = () => {
+                        if (done) return;
+                        done = true;
+                        loader.classList.add('is-hidden');
+                        setTimeout(() => loader.remove(), 700);
+                    };
+                    if (document.readyState === 'complete') setTimeout(finish, 800);
+                    else window.addEventListener('load', () => setTimeout(finish, 800));
+                    setTimeout(finish, 4000);
+                }
+            }
+
+            // Fade al navegar entre páginas internas
+            document.addEventListener('click', (e) => {
+                if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                const link = e.target.closest('a[href]');
+                if (!link || link.target === '_blank' || link.hasAttribute('download')) return;
+                const href = link.getAttribute('href');
+                if (!href || href.startsWith('#') || /^(https?:|mailto:|tel:|javascript:)/i.test(href)) return;
+                e.preventDefault();
+                document.body.classList.add('page-leaving');
+                setTimeout(() => { window.location.href = href; }, 240);
+            });
+
+            window.addEventListener('pageshow', (e) => {
+                if (e.persisted) document.body.classList.remove('page-leaving');
+            });
+        })();
+
+        // Menú de cuenta
+        function toggleAccountMenu(event) {
+            event.stopPropagation();
+            closeMobileMenu();
+            const menu = document.getElementById('account-menu');
+            if (!menu) return;
+            menu.classList.toggle('hidden');
+        }
+        function closeAccountMenu() {
+            const menu = document.getElementById('account-menu');
+            if (menu) menu.classList.add('hidden');
+        }
+        // =====================================================================
+        // CUENTA (Supabase Auth): registro/inicio de sesión por código al correo
+        // =====================================================================
+        const SUPABASE_URL = 'https://gxfcaerjeptvcduvhpus.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_m2iLZuYTXcnCKB9UV78R0w_KqZv2ePh';
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        let authMode = 'register'; // 'register' | 'login'
+        let pendingAuthEmail = '';
+
+        function setAuthMessage(id, msg) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            if (!msg) { el.textContent = ''; el.classList.add('hidden'); return; }
+            el.textContent = msg;
+            el.classList.remove('hidden');
+        }
+
+        function openAuthModal(mode) {
+            authMode = mode === 'login' ? 'login' : 'register';
+            closeAccountMenu();
+            closeMobileMenu();
+            const modal = document.getElementById('auth-modal');
+            if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+            setAuthMessage('auth-form-error', '');
+            setAuthMessage('auth-code-error', '');
+            document.getElementById('auth-step-form')?.classList.remove('hidden');
+            document.getElementById('auth-step-code')?.classList.add('hidden');
+            syncAuthModalUI();
+        }
+
+        function closeAuthModal() {
+            const modal = document.getElementById('auth-modal');
+            if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+        }
+
+        function toggleAuthMode() {
+            openAuthModal(authMode === 'register' ? 'login' : 'register');
+        }
+
+        function syncAuthModalUI() {
+            const isRegister = authMode === 'register';
+            document.getElementById('auth-title').textContent = isRegister ? 'Crear cuenta' : 'Iniciar sesión';
+            document.getElementById('auth-subtitle').textContent = isRegister
+                ? 'Te enviamos un código a tu correo para verificar tu cuenta.'
+                : 'Te enviamos un código a tu correo para entrar.';
+            document.getElementById('auth-register-fields').classList.toggle('hidden', !isRegister);
+            document.getElementById('auth-switch-text').textContent = isRegister ? '¿Ya tenés cuenta?' : '¿No tenés cuenta?';
+            document.getElementById('auth-switch-btn').textContent = isRegister ? 'Iniciar sesión' : 'Registrarse';
+            document.getElementById('auth-send-btn').textContent = 'Enviar código';
+        }
+
+        async function submitAuthForm() {
+            setAuthMessage('auth-form-error', '');
+            const email = (document.getElementById('auth-email').value || '').trim().toLowerCase();
+            const nombre = (document.getElementById('auth-nombre').value || '').trim();
+            const apellido = (document.getElementById('auth-apellido').value || '').trim();
+            const telefono = (document.getElementById('auth-telefono').value || '').trim();
+
+            if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                setAuthMessage('auth-form-error', 'Ingresá un correo electrónico válido.');
+                return;
+            }
+            if (authMode === 'register') {
+                if (!nombre || !apellido) { setAuthMessage('auth-form-error', 'Completá tu nombre y apellido.'); return; }
+                if (!telefono) { setAuthMessage('auth-form-error', 'Ingresá tu número de teléfono.'); return; }
+            }
+
+            const btn = document.getElementById('auth-send-btn');
+            btn.disabled = true;
+            btn.textContent = 'Enviando...';
+
+            const options = { shouldCreateUser: true };
+            if (authMode === 'register') {
+                options.data = { nombre, apellido, telefono, full_name: (nombre + ' ' + apellido).trim() };
+            }
+
+            const { error } = await supabaseClient.auth.signInWithOtp({ email, options });
+            btn.disabled = false;
+            btn.textContent = 'Enviar código';
+
+            if (error) {
+                setAuthMessage('auth-form-error', 'No se pudo enviar el código: ' + (error.message || 'intentá de nuevo.'));
+                return;
+            }
+
+            pendingAuthEmail = email;
+            window.__pendingProfile = { nombre, apellido, telefono, email };
+            document.getElementById('auth-code-email').textContent = email;
+            document.getElementById('auth-code').value = '';
+            setAuthMessage('auth-code-error', '');
+            document.getElementById('auth-step-form').classList.add('hidden');
+            document.getElementById('auth-step-code').classList.remove('hidden');
+            document.getElementById('auth-code').focus();
+        }
+
+        function backToAuthForm() {
+            document.getElementById('auth-step-code').classList.add('hidden');
+            document.getElementById('auth-step-form').classList.remove('hidden');
+            setAuthMessage('auth-code-error', '');
+        }
+
+        async function verifyAuthCode() {
+            setAuthMessage('auth-code-error', '');
+            const token = (document.getElementById('auth-code').value || '').trim();
+            if (!token) { setAuthMessage('auth-code-error', 'Ingresá el código que recibiste por correo.'); return; }
+
+            const btn = document.getElementById('auth-verify-btn');
+            btn.disabled = true;
+            btn.textContent = 'Verificando...';
+
+            const { data, error } = await supabaseClient.auth.verifyOtp({
+                email: pendingAuthEmail,
+                token,
+                type: 'email'
+            });
+
+            btn.disabled = false;
+            btn.textContent = 'Verificar y entrar';
+
+            if (error) {
+                setAuthMessage('auth-code-error', 'Código inválido o vencido. Revisalo e intentá de nuevo.');
+                return;
+            }
+
+            // Guardar perfil (si hay datos)
+            try {
+                const user = data?.user;
+                const profile = window.__pendingProfile || {};
+                if (user) {
+                    await supabaseClient.from('profiles').upsert({
+                        id: user.id,
+                        email: pendingAuthEmail,
+                        nombre: profile.nombre || user.user_metadata?.nombre || '',
+                        apellido: profile.apellido || user.user_metadata?.apellido || '',
+                        telefono: profile.telefono || user.user_metadata?.telefono || '',
+                        updated_at: new Date().toISOString()
+                    }, { onConflict: 'id' });
+                }
+            } catch (e) {
+                // No bloquea el login si falla el guardado de perfil
+                console.warn('No se pudo guardar el perfil:', e);
+            }
+
+            closeAuthModal();
+            await refreshAuthUI();
+        }
+
+        async function handleLogout() {
+            await supabaseClient.auth.signOut();
+            closeAccountMenu();
+            await refreshAuthUI();
+        }
+
+        async function refreshAuthUI() {
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            const guest = document.getElementById('account-menu-guest');
+            const userBox = document.getElementById('account-menu-user');
+            const title = document.getElementById('account-menu-title');
+            const sub = document.getElementById('account-menu-sub');
+            const label = document.querySelector('#btn-account-menu span:not(.sm\\:hidden):not(.hidden)') || document.querySelector('#btn-account-menu span');
+
+            if (session?.user) {
+                const meta = session.user.user_metadata || {};
+                const nombre = meta.nombre || (meta.full_name || '').split(' ')[0] || 'Mi cuenta';
+                if (guest) guest.classList.add('hidden');
+                if (userBox) userBox.classList.remove('hidden');
+                if (title) title.textContent = 'Hola, ' + nombre;
+                if (sub) sub.textContent = session.user.email || '';
+                // Actualizar texto del botón (desktop/mobile labels)
+                const spans = document.querySelectorAll('#btn-account-menu span');
+                spans.forEach(s => { if (s.textContent.trim() === 'Mi cuenta' || s.textContent.trim() === 'Cuenta') s.textContent = nombre.split(' ')[0]; });
+            } else {
+                if (guest) guest.classList.remove('hidden');
+                if (userBox) userBox.classList.add('hidden');
+                if (title) title.textContent = 'Accedé a tu cuenta';
+                if (sub) sub.textContent = 'Compras y seguimiento más rápido';
+                const spans = document.querySelectorAll('#btn-account-menu span');
+                spans.forEach(s => {
+                    if (s.classList.contains('sm:hidden')) s.textContent = 'Cuenta';
+                    else if (!s.classList.contains('hidden')) s.textContent = 'Mi cuenta';
+                });
+            }
+        }
+
+        // Mantener compatibilidad por si queda alguna llamada vieja
+        function openAccountAction(action) { openAuthModal(action); }
+
+        supabaseClient.auth.onAuthStateChange(() => { refreshAuthUI(); });
+        refreshAuthUI();
+
+        function toggleMobileMenu(event) {
+            event.stopPropagation();
+            closeAccountMenu();
+            const menu = document.getElementById('mobile-menu');
+            if (!menu) return;
+            menu.classList.toggle('hidden');
+            const icon = document.getElementById('btn-mobile-menu')?.querySelector('i');
+            if (icon) icon.className = menu.classList.contains('hidden') ? 'fa-solid fa-bars' : 'fa-solid fa-xmark';
+        }
+
+        function closeMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            if (menu) menu.classList.add('hidden');
+            const icon = document.getElementById('btn-mobile-menu')?.querySelector('i');
+            if (icon) icon.className = 'fa-solid fa-bars';
+        }
+
+        document.querySelectorAll('#mobile-menu a').forEach((link) => {
+            link.addEventListener('click', closeMobileMenu);
+        });
+
+        // Chat de soporte en línea
+        let supportChatBooted = false;
+
+        function syncSupportChatViewport() {
+            const chat = document.getElementById('support-chat');
+            if (!chat || chat.classList.contains('hidden')) return;
+            const vv = window.visualViewport;
+            if (!vv) return;
+            const keyboard = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+            if (keyboard > 60) {
+                // Teclado abierto: fijar el chat dentro del viewport visible (evita el salto).
+                const h = Math.max(220, Math.round(vv.height - 16));
+                chat.style.position = 'fixed';
+                chat.style.top = Math.round(vv.offsetTop + 8) + 'px';
+                chat.style.bottom = 'auto';
+                chat.style.height = h + 'px';
+                chat.style.maxHeight = h + 'px';
+            } else {
+                chat.style.position = '';
+                chat.style.top = '';
+                chat.style.bottom = '';
+                chat.style.height = '';
+                chat.style.maxHeight = '';
+            }
+        }
+
+        function toggleSupportChat(event) {
+            if (event) event.stopPropagation();
+            closeMobileMenu();
+            const chat = document.getElementById('support-chat');
+            const fab = document.getElementById('support-fab');
+            if (!chat) return;
+            const willOpen = chat.classList.contains('hidden');
+            chat.classList.toggle('hidden');
+            if (fab) fab.classList.toggle('hidden', willOpen);
+            if (willOpen) {
+                if (!supportChatBooted) {
+                    supportChatBooted = true;
+                    appendSupportMessage('agent', '¡Hola! 👋 Soy el soporte de PLAZXS STORE. ¿En qué te puedo ayudar?');
+                }
+                syncSupportChatViewport();
+                setTimeout(() => { document.getElementById('support-input')?.focus(); syncSupportChatViewport(); }, 120);
+            } else {
+                chat.style.position = '';
+                chat.style.top = '';
+                chat.style.bottom = '';
+                chat.style.height = '';
+                chat.style.maxHeight = '';
+            }
+        }
+
+        function closeSupportChat() {
+            const chat = document.getElementById('support-chat');
+            const fab = document.getElementById('support-fab');
+            if (chat) {
+                chat.classList.add('hidden');
+                chat.style.position = '';
+                chat.style.top = '';
+                chat.style.bottom = '';
+                chat.style.height = '';
+                chat.style.maxHeight = '';
+            }
+            if (fab) fab.classList.remove('hidden');
+        }
+
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', syncSupportChatViewport);
+            window.visualViewport.addEventListener('scroll', syncSupportChatViewport);
+        }
+        window.addEventListener('scroll', syncSupportChatViewport, { passive: true });
+
+        function appendSupportMessage(role, text) {
+            const box = document.getElementById('support-messages');
+            if (!box) return;
+            const row = document.createElement('div');
+            row.className = role === 'user' ? 'flex justify-end' : 'flex justify-start';
+
+            const bubble = document.createElement('div');
+            bubble.className = role === 'user'
+                ? 'max-w-[82%] px-3 py-2 rounded-2xl rounded-br-sm bg-cyan-500/20 border border-cyan-400/30 text-sm text-white whitespace-pre-line'
+                : 'max-w-[82%] px-3 py-2 rounded-2xl rounded-bl-sm bg-slate-900 border border-cyan-400/15 text-sm text-sky-100 whitespace-pre-line';
+            bubble.textContent = text;
+
+            row.appendChild(bubble);
+            box.appendChild(row);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function getSupportReply(text) {
+            const t = (text || '').toLowerCase();
+            if (t.includes('precio') || t.includes('cuanto') || t.includes('cuánto') || t.includes('sale')) {
+                return 'Los precios los ves en la sección “Packs”. Elegí el pack y te muestra el total antes de pagar.';
+            }
+            if (t.includes('pago') || t.includes('pagar') || t.includes('mercado') || t.includes('uala') || t.includes('ualá')) {
+                return 'Aceptamos Mercado Pago, Ualá y también coordinación por WhatsApp (543854029322).';
+            }
+            if (t.includes('demora') || t.includes('tarda') || t.includes('entrega') || t.includes('llega')) {
+                return 'La entrega suele ser rápida una vez confirmado el pago. Si necesitás, te confirmamos por WhatsApp.';
+            }
+            if (t.includes('pedido') || t.includes('orden') || t.includes('compra') || t.includes('estado')) {
+                return 'Para revisar tu pedido escribinos por WhatsApp al 543854029322 con tu ID y el comprobante.';
+            }
+            if (t.includes('hola') || t.includes('buen')) {
+                return '¡Hola! Contame qué necesitás y te ayudo.';
+            }
+            return 'Gracias por tu mensaje. Si querés atención inmediata, también podés escribirnos por WhatsApp al 543854029322.';
+        }
+
+        function sendSupportMessage(event) {
+            event.preventDefault();
+            const input = document.getElementById('support-input');
+            const text = (input?.value || '').trim();
+            if (!text) return;
+            appendSupportMessage('user', text);
+            input.value = '';
+            setTimeout(() => appendSupportMessage('agent', getSupportReply(text)), 450);
+        }
+
+        function supportQuickReply(text) {
+            const input = document.getElementById('support-input');
+            if (input) input.value = text;
+            sendSupportMessage({ preventDefault() {} });
+        }
+
+        document.addEventListener('click', (e) => {
+            const menu = document.getElementById('account-menu');
+            const btn = document.getElementById('btn-account-menu');
+            if (menu && btn && !menu.contains(e.target) && !btn.contains(e.target)) {
+                menu.classList.add('hidden');
+            }
+            const mobileMenu = document.getElementById('mobile-menu');
+            const mobileBtn = document.getElementById('btn-mobile-menu');
+            if (mobileMenu && mobileBtn && !mobileMenu.contains(e.target) && !mobileBtn.contains(e.target)) {
+                closeMobileMenu();
+            }
+            const chat = document.getElementById('support-chat');
+            const fab = document.getElementById('support-fab');
+            if (chat && !chat.classList.contains('hidden') && !chat.contains(e.target) && !(fab && fab.contains(e.target))) {
+                closeSupportChat();
+            }
+        });
+
+        /* =====================================================================
+           FONDO DE TORMENTA (CANVAS): NUBES A LA DERIVA + RAYOS OCASIONALES
+           ===================================================================== */
+        (function initStormBackdrop() {
+            const canvas = document.getElementById('storm-bg-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            // Modo liviano: con movimiento reducido se dibuja un cielo estático.
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const compactScreen = window.matchMedia('(max-width: 1024px)').matches;
+            const staticMode = reduceMotion;
+            const frameInterval = compactScreen ? 1000 / 24 : 1000 / 30;
+
+            let width = 0;
+            let height = 0;
+            let dpr = 1;
+            let tick = 0;
+            let lastFrameAt = 0;
+            let nextStrikeAt = 0;
+            let flash = 0;
+            let flashX = 0;
+            let flashY = 0;
+            let baseGrad = null;
+            let staticBolt = null;
+            const bolts = [];
+            const clouds = [];
+
+            function resizeStormCanvas() {
+                dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+                width = window.innerWidth;
+                height = window.innerHeight;
+                canvas.width = Math.floor(width * dpr);
+                canvas.height = Math.floor(height * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                baseGrad = ctx.createLinearGradient(0, 0, width * 0.28, height);
+                baseGrad.addColorStop(0, '#0b1e36');
+                baseGrad.addColorStop(0.38, '#061428');
+                baseGrad.addColorStop(0.72, '#030a17');
+                baseGrad.addColorStop(1, '#01050c');
+
+                clouds.length = 0;
+                const cloudCount = width > 900 ? 5 : 3;
+                for (let i = 0; i < cloudCount; i++) {
+                    clouds.push({
+                        x: Math.random() * width,
+                        y: -height * 0.15 + Math.random() * height * 0.6,
+                        r: (0.34 + Math.random() * 0.38) * Math.max(width, 640),
+                        speed: 5 + Math.random() * 9,
+                        alpha: 0.06 + Math.random() * 0.07
+                    });
+                }
+
+                staticBolt = jaggedPath(width * 0.64, -20, width * 0.56, height + 40, Math.max(width * 0.05, 26));
+                staticBolt.x = width * 0.64;
+                staticBolt.y = height * 0.14;
+            }
+
+            function jaggedPath(x1, y1, x2, y2, rough) {
+                const pts = [{ x: x1, y: y1 }];
+                const steps = 7 + Math.floor(Math.random() * 5);
+                for (let i = 1; i <= steps; i++) {
+                    const t = i / steps;
+                    const jitter = i === steps ? 0 : (Math.random() - 0.5) * rough * (1 - Math.abs(t - 0.5) * 0.9);
+                    pts.push({
+                        x: x1 + (x2 - x1) * t + jitter,
+                        y: y1 + (y2 - y1) * t + (i === steps ? 0 : (Math.random() - 0.5) * rough * 0.25)
+                    });
+                }
+                return pts;
+            }
+
+            function strokePath(pts) {
+                ctx.beginPath();
+                ctx.moveTo(pts[0].x, pts[0].y);
+                for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+                ctx.stroke();
+            }
+
+            function createBolt() {
+                const startX = width * (0.08 + Math.random() * 0.84);
+                const endX = Math.min(width * 1.15, Math.max(-width * 0.15, startX + (Math.random() - 0.5) * width * 0.9));
+                const endY = height + 40 + Math.random() * height * 0.08;
+                const main = jaggedPath(startX, -20, endX, endY, Math.max(width, height) * 0.07);
+
+                const branches = [];
+                const branchCount = 1 + Math.floor(Math.random() * 3);
+                for (let i = 0; i < branchCount; i++) {
+                    const anchor = main[1 + Math.floor(Math.random() * (main.length - 2))];
+                    const angle = Math.PI * 0.5 + (Math.random() - 0.5) * 1.9;
+                    const len = height * (0.1 + Math.random() * 0.18);
+                    const bx = anchor.x + Math.cos(angle) * len;
+                    const by = anchor.y + Math.sin(angle) * len * 0.75;
+                    branches.push(jaggedPath(anchor.x, anchor.y, bx, by, len * 0.3));
+                }
+
+                return {
+                    main,
+                    branches,
+                    start: performance.now(),
+                    life: 240 + Math.random() * 260,
+                    intensity: 0.55 + Math.random() * 0.35,
+                    x: startX,
+                    y: height * 0.18
+                };
+            }
+
+            function drawBolt(b, now) {
+                const t = (now - b.start) / b.life;
+                if (t >= 1) return false;
+
+                // Parpadeo natural: destello fuerte, pausa breve, caída suave.
+                let alpha = b.intensity;
+                if (t < 0.5) alpha = b.intensity;
+                else if (t < 0.64) alpha = b.intensity * 0.12;
+                else alpha = b.intensity * Math.max(0, 1 - (t - 0.64) / 0.36);
+
+                ctx.save();
+                ctx.globalAlpha = alpha * 0.5;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.shadowColor = 'rgba(150, 220, 255, 0.95)';
+                ctx.shadowBlur = 18;
+
+                ctx.strokeStyle = 'rgba(240, 251, 255, 0.96)';
+                ctx.lineWidth = 2.3;
+                strokePath(b.main);
+
+                ctx.strokeStyle = 'rgba(126, 212, 255, 0.72)';
+                ctx.lineWidth = 1.1;
+                b.branches.forEach(strokePath);
+
+                ctx.restore();
+                return true;
+            }
+
+            function drawClouds() {
+                clouds.forEach((c) => {
+                    const x = ((c.x + tick * c.speed) % (width + c.r * 2)) - c.r;
+                    const g = ctx.createRadialGradient(x, c.y, 0, x, c.y, c.r);
+                    g.addColorStop(0, `rgba(104, 158, 214, ${c.alpha})`);
+                    g.addColorStop(0.55, `rgba(64, 116, 176, ${(c.alpha * 0.5).toFixed(3)})`);
+                    g.addColorStop(1, 'rgba(30, 70, 120, 0)');
+                    ctx.fillStyle = g;
+                    ctx.fillRect(x - c.r, c.y - c.r, c.r * 2, c.r * 2);
+                });
+            }
+
+            window.addEventListener('resize', () => {
+                resizeStormCanvas();
+                if (staticMode) renderStormFrame(performance.now());
+            });
+
+            function renderStormFrame(timestamp) {
+                if (!staticMode) {
+                    if (timestamp - lastFrameAt < frameInterval) {
+                        requestAnimationFrame(renderStormFrame);
+                        return;
+                    }
+                    lastFrameAt = timestamp;
+                    tick += 0.016;
+                }
+
+                // Cielo de tormenta
+                ctx.fillStyle = baseGrad;
+                ctx.fillRect(0, 0, width, height);
+
+                drawClouds();
+
+                if (!staticMode) {
+                    const now = performance.now();
+
+                    // Rayos a intervalos aleatorios
+                    if (now >= nextStrikeAt) {
+                        const bolt = createBolt();
+                        bolts.push(bolt);
+                        if (Math.random() < 0.35) bolts.push(createBolt());
+                        flash = 0.28 + Math.random() * 0.3;
+                        flashX = bolt.x;
+                        flashY = bolt.y;
+                        nextStrikeAt = now + 2800 + Math.random() * 6500;
+                    }
+
+                    for (let i = bolts.length - 1; i >= 0; i--) {
+                        if (!drawBolt(bolts[i], now)) bolts.splice(i, 1);
+                    }
+
+                    // Resplandor del rayo sobre las nubes
+                    if (flash > 0.004) {
+                        const glow = ctx.createRadialGradient(flashX, flashY, 0, flashX, flashY, Math.max(width, height) * 0.8);
+                        glow.addColorStop(0, `rgba(196, 232, 255, ${flash})`);
+                        glow.addColorStop(0.45, `rgba(120, 190, 255, ${(flash * 0.4).toFixed(3)})`);
+                        glow.addColorStop(1, 'rgba(40, 90, 160, 0)');
+                        ctx.fillStyle = glow;
+                        ctx.fillRect(0, 0, width, height);
+                        flash *= 0.87;
+                    } else {
+                        flash = 0;
+                    }
+
+                    requestAnimationFrame(renderStormFrame);
+                } else {
+                    // Vista estática: un rayo tenue, sin animación
+                    ctx.save();
+                    ctx.globalAlpha = 0.1;
+                    ctx.lineCap = 'round';
+                    ctx.lineJoin = 'round';
+                    ctx.shadowColor = 'rgba(150, 220, 255, 0.7)';
+                    ctx.shadowBlur = 12;
+                    ctx.strokeStyle = 'rgba(225, 245, 255, 0.9)';
+                    ctx.lineWidth = 1.8;
+                    strokePath(staticBolt);
+                    ctx.restore();
+                }
+            }
+
+            resizeStormCanvas();
+            renderStormFrame(performance.now());
+        })();
+    </script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            });
+        }
+    </script>
+</body>
+</html>

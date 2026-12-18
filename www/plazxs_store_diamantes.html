@@ -1,0 +1,2334 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
+    <meta name="theme-color" content="#041833">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="assets/icon-192.png">
+    <link rel="icon" type="image/png" href="assets/icon-192.png">
+    <title>PLAZXS STORE | Diamantes FF</title>
+    <script>document.documentElement.classList.add('js');</script>
+
+    <!-- Tailwind CSS (compilado local, sin CDN) -->
+    <link rel="stylesheet" href="assets/tailwind.css">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Google Fonts: Inter & Rajdhani -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #020c1b;
+            color: #eef7ff;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        /* Transición suave entre páginas */
+        html { background-color: #020c1b; }
+        body { transition: opacity .25s ease; }
+        .js body { opacity: 0; }
+        .js.page-ready body { opacity: 1; }
+        body.page-leaving { opacity: 0 !important; }
+
+        /* Pantalla de carga inicial */
+        #page-loader {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at 50% 42%, #062b57 0%, #020c1b 68%);
+            transition: opacity .55s ease, visibility .55s ease;
+        }
+        #page-loader.is-hidden { opacity: 0; visibility: hidden; }
+        .loader-logo {
+            width: min(62vw, 360px);
+            max-height: 52vh;
+            object-fit: contain;
+            animation: loaderPulse 1.9s ease-in-out infinite;
+            filter: drop-shadow(0 0 22px rgba(0, 229, 255, .35));
+        }
+        @keyframes loaderPulse {
+            0%, 100% { transform: scale(1); opacity: .9; }
+            50% { transform: scale(1.035); opacity: 1; }
+        }
+        .loader-bolt {
+            color: #eafcff;
+            font-size: 16px;
+            margin: 26px 0 10px;
+            filter: drop-shadow(0 0 10px rgba(0, 229, 255, .95));
+            animation: loaderBolt 1.1s ease-in-out infinite;
+        }
+        @keyframes loaderBolt {
+            0%, 100% { opacity: .5; transform: translateY(0); }
+            45% { opacity: 1; transform: translateY(-2px); }
+        }
+        .loader-track {
+            position: relative;
+            width: min(72vw, 300px);
+            height: 8px;
+            border-radius: 999px;
+            background: rgba(0, 229, 255, .12);
+            border: 1px solid rgba(0, 229, 255, .3);
+            overflow: hidden;
+        }
+        .loader-fill {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: -40%;
+            width: 38%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, rgba(0, 229, 255, 0), #00e5ff 55%, #dffcff);
+            box-shadow: 0 0 16px rgba(0, 229, 255, .85);
+            animation: loaderRun 1.15s cubic-bezier(.45, 0, .25, 1) infinite;
+        }
+        @keyframes loaderRun {
+            0% { left: -40%; }
+            100% { left: 110%; }
+        }
+        .loader-caption {
+            margin-top: 14px;
+            font-size: 11px;
+            letter-spacing: .18em;
+            text-transform: uppercase;
+            color: rgba(186, 230, 253, .7);
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #page-loader { transition: none; }
+            .loader-logo, .loader-bolt, .loader-fill { animation: none; }
+            .loader-fill { left: 31%; }
+        }
+
+        /* Canvas de tormenta a pantalla completa detrás del contenido */
+        #storm-bg-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+            display: block;
+        }
+
+        .content-layer {
+            position: relative;
+            z-index: 1;
+        }
+        header.content-layer {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        /* Tarjetas de vidrio azul para apreciar el movimiento del agua */
+        .ocean-card {
+            background: linear-gradient(160deg, rgba(6, 30, 62, 0.74) 0%, rgba(3, 15, 34, 0.84) 100%);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(56, 189, 248, 0.24);
+            box-shadow: 0 14px 34px rgba(1, 9, 22, 0.45);
+        }
+
+        .ocean-card-sub {
+            background: rgba(3, 17, 38, 0.68);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(56, 189, 248, 0.18);
+        }
+
+        .pkg-tile {
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+
+        .pkg-tile:hover {
+            transform: translateY(-3px);
+            border-color: rgba(0, 229, 255, 0.65);
+            box-shadow: 0 10px 24px rgba(0, 180, 255, 0.18);
+        }
+
+        .pkg-tile.selected {
+            border-color: #00e5ff;
+            background: linear-gradient(155deg, rgba(0, 150, 225, 0.34) 0%, rgba(4, 24, 52, 0.9) 100%);
+            box-shadow: 0 0 0 1px rgba(0, 229, 255, 0.55), 0 12px 28px rgba(0, 229, 255, 0.22);
+        }
+
+        .pay-tile.selected {
+            border-color: #00e5ff;
+            background: linear-gradient(155deg, rgba(0, 150, 225, 0.32) 0%, rgba(4, 24, 52, 0.9) 100%);
+            box-shadow: 0 0 0 1px rgba(0, 229, 255, 0.5);
+        }
+
+        /* Rayos azules animados detrás del personaje */
+        .lightning-arc {
+            animation: lightningPulse 2.3s infinite ease-in-out;
+        }
+
+        .lightning-arc-b {
+            animation-delay: -0.85s;
+            animation-duration: 2.8s;
+        }
+
+        .lightning-arc-c {
+            animation-delay: -1.55s;
+            animation-duration: 2.0s;
+        }
+
+        @keyframes lightningPulse {
+            0%, 100% {
+                opacity: 0.22;
+                filter: drop-shadow(0 0 4px rgba(0, 229, 255, 0.35));
+            }
+            12% {
+                opacity: 0.98;
+                filter: drop-shadow(0 0 14px rgba(0, 229, 255, 0.95));
+            }
+            19% {
+                opacity: 0.3;
+            }
+            25% {
+                opacity: 0.92;
+                filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.85));
+            }
+            58% {
+                opacity: 0.26;
+            }
+        }
+
+        /* Rendimiento: sin desenfoques costosos en pantallas chicas ni con movimiento reducido */
+        @media (max-width: 1024px), (prefers-reduced-motion: reduce) {
+            .ocean-card, .ocean-card-sub,
+            header, footer, #account-menu, #mobile-menu,
+            .backdrop-blur-md, .backdrop-blur-sm {
+                -webkit-backdrop-filter: none !important;
+                backdrop-filter: none !important;
+            }
+        }
+        @media (max-width: 1024px) {
+            header, footer { background-color: rgba(2, 12, 27, 0.97) !important; }
+            /* Rayos animados: estáticos en móvil para ahorrar GPU */
+            .lightning-arc, .lightning-arc-b, .lightning-arc-c {
+                animation: none !important;
+                opacity: 0.6;
+                filter: none !important;
+            }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+    <!-- Pantalla de carga -->
+    <div id="page-loader" role="status" aria-live="polite" aria-label="Cargando tienda">
+        <img src="init.png" alt="PLAZXS STORE" class="loader-logo">
+        <div class="loader-bolt"><i class="fa-solid fa-bolt"></i></div>
+        <div class="loader-track"><div class="loader-fill"></div></div>
+        <div class="loader-caption">Cargando tienda…</div>
+    </div>
+
+    <!-- Fondo de tormenta animado (rayos) -->
+    <canvas id="storm-bg-canvas"></canvas>
+
+    <!-- Encabezado superior -->
+    <header class="content-layer sticky top-0 z-30 border-b border-cyan-400/20 bg-slate-950/75 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-4">
+            <a href="index.html" class="flex items-center gap-3 min-w-0">
+                <div id="header-emblem-box" class="w-10 h-10 sm:w-14 sm:h-14 flex-shrink-0"></div>
+                <div class="min-w-0 leading-tight">
+                    <span class="block font-display font-bold text-sm sm:text-xl tracking-wide text-white truncate">PLAZXS STORE</span>
+                </div>
+            </a>
+
+            <nav class="hidden lg:flex items-center gap-6 text-sm font-medium text-sky-100/85">
+                <a href="index.html" class="hover:text-[#00e5ff] transition-colors flex items-center gap-2">
+                    <i class="fa-solid fa-house text-[#00e5ff] text-xs"></i>
+                    <span>Inicio</span>
+                </a>
+                <a href="plazxs_store_diamantes.html#paso-paquetes" class="hover:text-[#00e5ff] transition-colors flex items-center gap-2">
+                    <i class="fa-regular fa-gem text-[#00e5ff] text-xs"></i>
+                    <span>Packs</span>
+                </a>
+                <a href="plazxs_store_diamantes.html#paso-jugador" class="hover:text-[#00e5ff] transition-colors flex items-center gap-2">
+                    <i class="fa-solid fa-bolt text-[#00e5ff] text-xs"></i>
+                    <span>Cómo comprar</span>
+                </a>
+                <a href="plazxs_store_diamantes.html#paso-pago" class="hover:text-[#00e5ff] transition-colors flex items-center gap-2">
+                    <i class="fa-regular fa-credit-card text-[#00e5ff] text-xs"></i>
+                    <span>Pago</span>
+                </a>
+            </nav>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Cuenta -->
+                <div class="relative">
+                    <button type="button" id="btn-account-menu" onclick="toggleAccountMenu(event)"
+                        class="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 rounded-xl bg-[#00e5ff] hover:bg-cyan-300 text-slate-950 transition-all text-[11px] sm:text-sm font-bold cursor-pointer shadow-[0_6px_18px_rgba(0,229,255,0.2)] whitespace-nowrap">
+                        <i class="fa-regular fa-user"></i>
+                        <span class="hidden sm:inline">Mi cuenta</span>
+                        <span class="sm:hidden">Cuenta</span>
+                        <i class="hidden sm:inline fa-solid fa-chevron-down text-[10px] opacity-80"></i>
+                    </button>
+
+                    <div id="account-menu" class="hidden absolute right-0 top-full mt-2 w-56 rounded-xl bg-slate-950/95 border border-cyan-400/25 shadow-[0_12px_28px_rgba(1,9,22,0.55)] backdrop-blur-md overflow-hidden z-40">
+                        <div class="px-4 py-3 border-b border-cyan-400/10">
+                            <p id="account-menu-title" class="text-xs font-semibold text-white">Accedé a tu cuenta</p>
+                            <p id="account-menu-sub" class="text-[11px] text-sky-200/70 mt-0.5">Compras y seguimiento más rápido</p>
+                        </div>
+                        <div id="account-menu-guest">
+                            <button type="button" onclick="openAuthModal('login')" class="w-full text-left px-4 py-3 text-sm text-sky-100 hover:bg-cyan-500/10 hover:text-white transition-colors flex items-center gap-2 cursor-pointer">
+                                <i class="fa-solid fa-right-to-bracket text-[#00e5ff] w-4"></i>
+                                <span>Iniciar sesión</span>
+                            </button>
+                            <button type="button" onclick="openAuthModal('register')" class="w-full text-left px-4 py-3 text-sm text-sky-100 hover:bg-cyan-500/10 hover:text-white transition-colors flex items-center gap-2 border-t border-cyan-400/10 cursor-pointer">
+                                <i class="fa-solid fa-user-plus text-[#00e5ff] w-4"></i>
+                                <span>Registrarse</span>
+                            </button>
+                        </div>
+                        <div id="account-menu-user" class="hidden">
+                            <button type="button" onclick="handleLogout()" class="w-full text-left px-4 py-3 text-sm text-sky-100 hover:bg-cyan-500/10 hover:text-white transition-colors flex items-center gap-2 cursor-pointer">
+                                <i class="fa-solid fa-right-from-bracket text-[#00e5ff] w-4"></i>
+                                <span>Cerrar sesión</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" id="btn-mobile-menu" onclick="toggleMobileMenu(event)" aria-label="Abrir menú"
+                    class="lg:hidden w-10 h-10 rounded-xl bg-slate-950/85 hover:bg-slate-900 text-sky-100 border border-cyan-400/25 flex items-center justify-center transition-colors cursor-pointer">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Menú móvil -->
+        <div id="mobile-menu" class="hidden lg:hidden absolute left-0 right-0 top-full border-t border-cyan-400/20 max-h-[calc(100vh-72px)] overflow-y-auto shadow-[0_18px_40px_rgba(1,9,22,0.75)]" style="background-color:#04122a; z-index:60;">
+            <nav class="max-w-7xl mx-auto px-4 sm:px-6 py-3 space-y-1 text-sm font-medium text-sky-100/90">
+                <a href="index.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cyan-500/10">
+                    <i class="fa-solid fa-house text-[#00e5ff] w-4"></i>
+                    <span>Inicio</span>
+                </a>
+                <a href="#paso-paquetes" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cyan-500/10">
+                    <i class="fa-regular fa-gem text-[#00e5ff] w-4"></i>
+                    <span>Packs</span>
+                </a>
+                <a href="#paso-jugador" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cyan-500/10">
+                    <i class="fa-solid fa-bolt text-[#00e5ff] w-4"></i>
+                    <span>Cómo comprar</span>
+                </a>
+                <a href="#paso-pago" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cyan-500/10">
+                    <i class="fa-regular fa-credit-card text-[#00e5ff] w-4"></i>
+                    <span>Pago</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Contenido principal -->
+    <main class="content-layer flex-grow">
+        <!-- Portada con personaje táctico, rayos azules detrás y flujo principal -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-7 pb-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
+                <!-- Columna izquierda: Presentación directa -->
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-cyan-500/15 border border-cyan-400/35 text-xs font-bold text-[#00e5ff]">
+                        <i class="fa-solid fa-gamepad"></i>
+                        <span>Free Fire • Recargas directas con ID</span>
+                    </div>
+
+                    <h1 class="font-display font-bold text-4xl sm:text-5xl lg:text-6xl text-white leading-[1.02] tracking-tight">
+                        Diamantes de <span class="text-[#00e5ff]">Free Fire</span> en PLAZXS STORE
+                    </h1>
+
+                    <p class="text-sm sm:text-base text-sky-100/85 max-w-2xl leading-relaxed">
+                        Ingresá tu ID para ver tu nombre y el juego a la derecha al instante, elegí tu paquete o tarjeta y confirmá tu pago por Mercado Pago, Ualá o WhatsApp (543854029322).
+                    </p>
+
+                    <div class="grid grid-cols-2 gap-2.5 pt-1 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
+                        <a href="#paso-jugador"
+                            class="px-2 sm:px-5 py-3 rounded-xl font-bold text-[11px] sm:text-sm bg-[#00e5ff] hover:bg-cyan-300 text-slate-950 transition-all shadow-[0_8px_24px_rgba(0,229,255,0.28)] inline-flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap">
+                            <i class="fa-solid fa-gem"></i>
+                            <span class="sm:hidden">Cargar ID</span>
+                            <span class="hidden sm:inline">Cargar ID y diamantes</span>
+                        </a>
+                        <a href="#lista-precios"
+                            class="px-2 sm:px-4 py-3 rounded-xl font-semibold text-[11px] sm:text-sm bg-slate-950/75 hover:bg-slate-900 text-sky-100 border border-cyan-400/30 transition-all inline-flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap">
+                            <i class="fa-solid fa-list-ul text-[#00e5ff]"></i>
+                            <span class="sm:hidden">Ver precios</span>
+                            <span class="hidden sm:inline">Ver todos los precios</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Columna derecha: Personaje táctico con rayos azules detrás y carga local -->
+                <div class="lg:col-span-5 flex flex-col items-center">
+                    <div id="hero-character-showcase" class="w-full max-w-[320px] sm:max-w-[350px]"></div>
+
+                    <div class="mt-2.5 flex flex-wrap items-center justify-center gap-2">
+                        <label for="local-character-input"
+                            class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-950/75 hover:bg-slate-900 text-sky-100 border border-cyan-400/30 transition-colors">
+                            <i class="fa-solid fa-upload text-[#00e5ff]"></i>
+                            <span>Subir imagen local</span>
+                        </label>
+                        <input id="local-character-input" type="file" accept="image/*" class="hidden" onchange="handleLocalCharacterFile(event)">
+
+                        <button type="button" id="btn-restore-character" onclick="restoreDefaultCharacter()"
+                            class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-950/75 hover:bg-slate-900 text-amber-300 border border-amber-400/35 transition-colors cursor-pointer">
+                            <i class="fa-solid fa-rotate-left"></i>
+                            <span>Restaurar personaje</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Zona de pasos 1, 2, 3 y resumen lateral -->
+        <section id="paso-jugador" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-14">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+
+                <!-- Columna izquierda: Pasos 1, 2 y 3 -->
+                <div class="lg:col-span-8 space-y-6">
+
+                    <!-- PASO 1: ID a la izquierda y Nombre + Juego ("Free Fire") a la derecha en tiempo real -->
+                    <div class="ocean-card rounded-2xl p-5 sm:p-6">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                            <div class="flex items-center gap-3">
+                                <span class="w-8 h-8 rounded-lg bg-[#00e5ff] text-slate-950 font-extrabold text-sm flex items-center justify-center">
+                                    1
+                                </span>
+                                <div>
+                                    <h2 class="font-display font-bold text-xl sm:text-2xl text-white leading-tight">
+                                        ID del jugador y detección automática
+                                    </h2>
+                                    <p class="text-xs text-sky-200/75">
+                                        Escribí el ID a la izquierda y mirá el nombre y el juego a la derecha.
+                                    </p>
+                                </div>
+                            </div>
+                            <span class="text-xs font-bold px-3 py-1 rounded-full bg-cyan-500/15 text-[#00e5ff] border border-cyan-400/35">
+                                Juego: Free Fire
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
+                            <!-- Izquierda: Ingreso de ID y botón Verificar ID -->
+                            <div class="md:col-span-6 ocean-card-sub rounded-2xl p-4 flex flex-col justify-between">
+                                <div>
+                                    <label for="player-uid" class="block text-xs font-semibold uppercase tracking-wider text-sky-200/80 mb-2">
+                                        ID del jugador (UID)
+                                    </label>
+                                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                                        <div class="relative flex-grow">
+                                            <input type="text" id="player-uid" inputmode="numeric" maxlength="14"
+                                                placeholder="Ej: 1849203847"
+                                                oninput="handleUidChange(this)"
+                                                class="w-full bg-slate-950/90 border border-cyan-400/25 focus:border-[#00e5ff] focus:ring-2 focus:ring-cyan-400/20 rounded-xl px-4 py-3 text-white font-mono text-sm sm:text-base outline-none transition-all placeholder:text-slate-500">
+                                            <span id="uid-valid-icon" class="hidden absolute right-3.5 top-1/2 -translate-y-1/2 text-emerald-400">
+                                                <i class="fa-solid fa-circle-check"></i>
+                                            </span>
+                                        </div>
+                                        <button type="button" onclick="verifyPlayerId()"
+                                            class="w-full sm:w-auto py-3 px-4 rounded-xl font-bold text-xs sm:text-sm bg-slate-900 hover:bg-slate-800 text-[#00e5ff] border border-cyan-400/35 transition-all flex items-center justify-center gap-1.5 flex-shrink-0 cursor-pointer">
+                                            <i class="fa-solid fa-user-check"></i>
+                                            <span>Verificar ID</span>
+                                        </button>
+                                    </div>
+                                </div>
+                                <p id="uid-status-text" class="mt-2.5 text-xs text-sky-200/70">
+                                    Ingresá de 6 a 14 dígitos numéricos para mostrar el nombre y Free Fire a la derecha.
+                                </p>
+                            </div>
+
+                            <!-- Derecha: Nombre del jugador + Nombre del juego ("Free Fire") en tiempo real + edición manual -->
+                            <div class="md:col-span-6 ocean-card-sub rounded-2xl p-4 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between gap-2 mb-2">
+                                        <span class="text-xs font-semibold uppercase tracking-wider text-sky-200/80">
+                                            Nombre y juego detectado
+                                        </span>
+                                        <span id="right-game-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-[#00e5ff] border border-cyan-400/30">
+                                            Free Fire
+                                        </span>
+                                    </div>
+
+                                    <div id="right-player-box" class="p-3 rounded-xl bg-slate-950/85 border border-cyan-400/25 mb-3">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span id="right-player-name" class="font-bold text-base text-sky-200/70 truncate">
+                                                Esperando ID válido...
+                                            </span>
+                                            <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-cyan-500/20 text-[#00e5ff] flex-shrink-0">
+                                                Free Fire
+                                            </span>
+                                        </div>
+                                        <div id="right-player-detail" class="text-xs text-sky-200/65 mt-1">
+                                            Juego: Free Fire • Sin ID ingresado
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label for="player-name" class="block text-[11px] font-semibold uppercase tracking-wider text-sky-200/75 mb-1">
+                                        Nombre del jugador (editable)
+                                    </label>
+                                    <input type="text" id="player-name" maxlength="24"
+                                        placeholder="Se autocompleta o podés escribirlo"
+                                        oninput="handleManualNameChange(this)"
+                                        class="w-full bg-slate-950/90 border border-cyan-400/20 focus:border-[#00e5ff] focus:ring-2 focus:ring-cyan-400/20 rounded-xl px-3.5 py-2 text-white text-sm outline-none transition-all placeholder:text-slate-500">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Recargas recientes: nombre de jugador, ID, juego ("Free Fire") y paquete -->
+                        <div class="mt-5 pt-4 border-t border-cyan-400/15">
+                            <div class="flex items-center justify-between gap-2 mb-2.5">
+                                <span class="text-[11px] uppercase tracking-wider font-semibold text-sky-200/75">
+                                    Recargas recientes • Free Fire
+                                </span>
+                                <span class="text-[11px] text-cyan-200/75">Tocá una para cargar ejemplo</span>
+                            </div>
+                            <div id="recent-recharges-strip" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+                        </div>
+                    </div>
+
+                    <!-- PASO 2: Selección de Diamantes y Tarjetas con sus precios -->
+                    <div id="paso-paquetes" class="ocean-card rounded-2xl p-5 sm:p-6">
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                            <div class="flex items-center gap-3">
+                                <span class="w-8 h-8 rounded-lg bg-[#00e5ff] text-slate-950 font-extrabold text-sm flex items-center justify-center">
+                                    2
+                                </span>
+                                <div>
+                                    <h2 class="font-display font-bold text-xl sm:text-2xl text-white leading-tight">
+                                        Diamantes y tarjetas — Elegí tu paquete
+                                    </h2>
+                                    <p class="text-xs text-sky-200/75">
+                                        Cada tarjeta muestra los diamantes o beneficios y su precio exacto.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="inline-flex items-center rounded-xl bg-slate-950/85 p-1 border border-cyan-400/25 w-full sm:w-auto">
+                                <button type="button" id="tab-btn-diamonds" onclick="switchPackageTab('diamonds')"
+                                    class="flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-cyan-500/25 text-white border border-cyan-400/40 cursor-pointer">
+                                    Diamantes
+                                </button>
+                                <button type="button" id="tab-btn-cards" onclick="switchPackageTab('cards')"
+                                    class="flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-sky-200 hover:text-white cursor-pointer">
+                                    Tarjetas
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Grid de paquetes -->
+                        <div id="packages-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
+
+                        <!-- Tabla / lista rápida con todos los diamantes, tarjetas y precios -->
+                        <div id="lista-precios" class="mt-6 pt-5 border-t border-cyan-400/15">
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <h3 class="text-xs font-bold uppercase tracking-wider text-sky-200/85">
+                                    Referencia completa de diamantes, tarjetas y precios
+                                </h3>
+                                <span id="reference-currency-tag" class="text-[11px] font-bold text-[#00e5ff]">
+                                    Precios en ARS $
+                                </span>
+                            </div>
+                            <div id="price-reference-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
+                        </div>
+                    </div>
+
+                    <!-- PASO 3: Medio de pago (Únicamente Mercado Pago, Ualá y WhatsApp 543854029322) -->
+                    <div id="paso-pago" class="ocean-card rounded-2xl p-5 sm:p-6">
+                        <div class="flex items-center gap-3 mb-5">
+                            <span class="w-8 h-8 rounded-lg bg-[#00e5ff] text-slate-950 font-extrabold text-sm flex items-center justify-center">
+                                3
+                            </span>
+                            <div>
+                                <h2 class="font-display font-bold text-xl sm:text-2xl text-white leading-tight">
+                                    Medio de pago
+                                </h2>
+                                <p class="text-xs text-sky-200/75">
+                                    Elegí entre Mercado Pago, Ualá o WhatsApp (543854029322).
+                                </p>
+                            </div>
+                        </div>
+
+                        <div id="payment-options-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3.5"></div>
+                    </div>
+                </div>
+
+                <!-- Columna derecha: Resumen de la orden -->
+                <aside class="lg:col-span-4 lg:sticky lg:top-24">
+                    <div class="ocean-card rounded-2xl p-5 sm:p-6 space-y-5">
+                        <div class="flex items-center gap-3 pb-4 border-b border-cyan-400/15">
+                            <div id="summary-emblem-box" class="w-12 h-12 rounded-full overflow-hidden border border-cyan-400/50 flex-shrink-0"></div>
+                            <div>
+                                <div class="font-display font-bold text-lg text-white leading-tight">
+                                    Resumen de recarga
+                                </div>
+                                <div class="text-xs text-sky-200/75">
+                                    PLAZXS STORE • Free Fire
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2.5 text-sm">
+                            <div class="flex items-center justify-between gap-2 py-1.5 border-b border-cyan-400/10">
+                                <span class="text-sky-200/75">Juego:</span>
+                                <span class="font-bold text-[#00e5ff]">Free Fire</span>
+                            </div>
+
+                            <div class="flex items-center justify-between gap-2 py-1.5 border-b border-cyan-400/10">
+                                <span class="text-sky-200/75">Jugador:</span>
+                                <span id="sum-player-name" class="font-bold text-amber-300 text-right truncate max-w-[180px]">Sin ingresar</span>
+                            </div>
+
+                            <div class="flex items-center justify-between gap-2 py-1.5 border-b border-cyan-400/10">
+                                <span class="text-sky-200/75">ID Jugador:</span>
+                                <span id="sum-player-uid" class="font-mono font-semibold text-amber-300">Sin ingresar</span>
+                            </div>
+
+                            <div class="flex items-center justify-between gap-2 py-1.5 border-b border-cyan-400/10">
+                                <span class="text-sky-200/75">Diamantes / Pack:</span>
+                                <span id="sum-diamonds" class="font-bold text-[#00e5ff] text-right">110 Diamantes</span>
+                            </div>
+
+                            <div class="flex items-center justify-between gap-2 py-1.5 border-b border-cyan-400/10">
+                                <span class="text-sky-200/75">Pago:</span>
+                                <span id="sum-payment" class="font-semibold text-white text-right">Mercado Pago</span>
+                            </div>
+
+                            <div class="pt-2 flex items-baseline justify-between gap-2">
+                                <span class="text-sm font-semibold text-sky-100">Precio:</span>
+                                <div class="text-right">
+                                    <div id="sum-price-main" class="font-display font-bold text-2xl sm:text-3xl text-[#00e5ff] leading-none">
+                                        $1.850 ARS
+                                    </div>
+                                    <div id="sum-price-alt" class="text-xs text-sky-200/70 mt-1">
+                                        ≈ $1.54 USD
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="validation-alert" class="hidden p-3 rounded-xl bg-rose-950/80 border border-rose-400/40 text-xs text-rose-200 flex items-start gap-2">
+                            <i class="fa-solid fa-circle-exclamation text-rose-400 mt-0.5"></i>
+                            <span id="validation-alert-text">Ingresá tu ID y nombre de Free Fire para continuar.</span>
+                        </div>
+
+                        <button type="button" onclick="openPreConfirmationModal()"
+                            class="w-full py-3.5 px-5 rounded-xl font-display font-bold text-base uppercase tracking-wider bg-[#00e5ff] hover:bg-cyan-300 text-slate-950 transition-all shadow-[0_8px_24px_rgba(0,229,255,0.28)] flex items-center justify-center gap-2 cursor-pointer">
+                            <span>Proceder al Pago</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+
+                        <p class="text-[11px] text-center text-sky-200/70 leading-relaxed">
+                            Primero abrirás una pantalla intermedia para elegir o confirmar Mercado Pago, Ualá o WhatsApp (543854029322) y decidir si confirmás el pago.
+                        </p>
+                    </div>
+                </aside>
+            </div>
+        </section>
+    </main>
+
+    <!-- Pie de página -->
+    <footer class="content-layer border-t border-cyan-400/20 bg-slate-950/75 backdrop-blur-md py-6 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-[11px] text-sky-200/55">
+            <p>© 2026 PLAZXS STORE. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <!-- Modal de cuenta (registro / inicio de sesión por código) -->
+    <div id="auth-modal" class="hidden fixed inset-0 z-[70] items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm" onclick="if(event.target===this)closeAuthModal()">
+        <div class="ocean-card w-full max-w-md rounded-2xl p-5 sm:p-6 border border-cyan-400/35 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-start justify-between gap-3 mb-4">
+                <div>
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-[#00e5ff]">Cuenta PLAZXS</p>
+                    <h3 id="auth-title" class="font-display font-bold text-2xl text-white mt-1">Crear cuenta</h3>
+                    <p id="auth-subtitle" class="text-xs text-sky-200/70 mt-1">Te enviamos un código a tu correo para verificar tu cuenta.</p>
+                </div>
+                <button type="button" onclick="closeAuthModal()" aria-label="Cerrar"
+                    class="w-9 h-9 rounded-lg bg-slate-900 hover:bg-slate-800 border border-cyan-400/20 text-sky-100 flex items-center justify-center cursor-pointer flex-shrink-0">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Paso 1: datos -->
+            <div id="auth-step-form" class="space-y-3">
+                <div id="auth-register-fields" class="space-y-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <label class="block">
+                            <span class="block text-xs font-semibold text-sky-100 mb-1.5">Nombre</span>
+                            <input id="auth-nombre" type="text" autocomplete="given-name" placeholder="Tu nombre"
+                                class="w-full px-3 py-2.5 rounded-xl bg-slate-950/85 border border-cyan-400/25 text-sm text-white placeholder-sky-200/35 focus:outline-none focus:border-cyan-400/60">
+                        </label>
+                        <label class="block">
+                            <span class="block text-xs font-semibold text-sky-100 mb-1.5">Apellido</span>
+                            <input id="auth-apellido" type="text" autocomplete="family-name" placeholder="Tu apellido"
+                                class="w-full px-3 py-2.5 rounded-xl bg-slate-950/85 border border-cyan-400/25 text-sm text-white placeholder-sky-200/35 focus:outline-none focus:border-cyan-400/60">
+                        </label>
+                    </div>
+                    <label class="block">
+                        <span class="block text-xs font-semibold text-sky-100 mb-1.5">Número de teléfono</span>
+                        <input id="auth-telefono" type="tel" autocomplete="tel" placeholder="Ej: 385 123 4567"
+                            class="w-full px-3 py-2.5 rounded-xl bg-slate-950/85 border border-cyan-400/25 text-sm text-white placeholder-sky-200/35 focus:outline-none focus:border-cyan-400/60">
+                    </label>
+                </div>
+
+                <label class="block">
+                    <span class="block text-xs font-semibold text-sky-100 mb-1.5">Correo electrónico</span>
+                    <input id="auth-email" type="email" autocomplete="email" placeholder="tu@correo.com"
+                        class="w-full px-3 py-2.5 rounded-xl bg-slate-950/85 border border-cyan-400/25 text-sm text-white placeholder-sky-200/35 focus:outline-none focus:border-cyan-400/60">
+                </label>
+
+                <p id="auth-form-error" class="hidden text-xs text-rose-300"></p>
+
+                <button type="button" id="auth-send-btn" onclick="submitAuthForm()"
+                    class="w-full py-3 px-4 rounded-xl font-bold text-sm bg-[#00e5ff] hover:bg-cyan-300 text-slate-950 transition-all shadow-[0_8px_22px_rgba(0,229,255,0.2)] cursor-pointer">
+                    Enviar código
+                </button>
+
+                <p class="text-[11px] text-sky-200/60 text-center">
+                    <span id="auth-switch-text">¿Ya tenés cuenta?</span>
+                    <button type="button" id="auth-switch-btn" onclick="toggleAuthMode()" class="text-[#00e5ff] hover:underline cursor-pointer font-semibold">Iniciar sesión</button>
+                </p>
+            </div>
+
+            <!-- Paso 2: código -->
+            <div id="auth-step-code" class="hidden space-y-3">
+                <div class="ocean-card-sub rounded-xl p-3.5">
+                    <p class="text-xs text-sky-100">Enviamos un código a <strong id="auth-code-email" class="text-white"></strong>.</p>
+                    <p class="text-[11px] text-sky-200/65 mt-1">Revisá tu bandeja de entrada (y spam).</p>
+                </div>
+
+                <label class="block">
+                    <span class="block text-xs font-semibold text-sky-100 mb-1.5">Código de verificación</span>
+                    <input id="auth-code" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="123456"
+                        class="w-full px-3 py-2.5 rounded-xl bg-slate-950/85 border border-cyan-400/25 text-sm text-white placeholder-sky-200/35 focus:outline-none focus:border-cyan-400/60 tracking-[0.2em]">
+                </label>
+
+                <p id="auth-code-error" class="hidden text-xs text-rose-300"></p>
+
+                <button type="button" id="auth-verify-btn" onclick="verifyAuthCode()"
+                    class="w-full py-3 px-4 rounded-xl font-bold text-sm bg-[#00e5ff] hover:bg-cyan-300 text-slate-950 transition-all shadow-[0_8px_22px_rgba(0,229,255,0.2)] cursor-pointer">
+                    Verificar y entrar
+                </button>
+
+                <button type="button" onclick="backToAuthForm()" class="w-full py-2.5 px-4 rounded-xl font-semibold text-xs bg-slate-900 hover:bg-slate-800 text-sky-100 border border-cyan-400/20 transition-all cursor-pointer">
+                    Cambiar correo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Botón flotante de soporte -->
+    <button type="button" id="support-fab" onclick="toggleSupportChat(event)" aria-label="Abrir soporte en línea"
+        class="fixed z-50 right-5 bottom-[4.5rem] sm:right-6 sm:bottom-12 w-14 h-14 rounded-full bg-[#00e5ff] hover:bg-cyan-300 text-slate-950 shadow-[0_10px_28px_rgba(0,229,255,0.35)] flex items-center justify-center transition-all hover:scale-105 cursor-pointer">
+        <i class="fa-solid fa-comments text-xl"></i>
+        <span class="sr-only">Soporte en línea</span>
+    </button>
+
+    <!-- Chat de soporte en línea -->
+    <div id="support-chat" class="hidden fixed z-50 left-3 right-3 bottom-12 sm:left-auto sm:right-6 sm:bottom-10 sm:w-[370px] h-[68vh] max-h-[500px] sm:h-[500px]" role="dialog" aria-label="Soporte en línea">
+        <div class="chat-shell flex flex-col h-full rounded-2xl overflow-hidden border border-cyan-400/25 bg-[#03101f] shadow-[0_22px_55px_rgba(1,9,22,0.8)]">
+            <div class="flex items-center gap-3 px-4 py-3 bg-[#061a33] border-b border-cyan-400/15">
+                <div class="relative w-9 h-9 flex-shrink-0 rounded-full bg-cyan-400/15 border border-cyan-400/40 flex items-center justify-center">
+                    <i class="fa-solid fa-headset text-[#00e5ff] text-sm"></i>
+                    <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#061a33]"></span>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <p class="text-sm font-bold text-white leading-tight">Soporte en línea</p>
+                    <p class="text-[11px] text-emerald-300 leading-tight">En línea ahora</p>
+                </div>
+                <button type="button" onclick="closeSupportChat()" aria-label="Cerrar chat"
+                    class="w-8 h-8 rounded-lg text-sky-200 hover:bg-slate-800/70 flex items-center justify-center transition-colors cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="support-messages" aria-live="polite" class="flex-1 overflow-y-auto px-3.5 py-3 space-y-2.5 bg-[#020c1b]"></div>
+
+            <div class="flex flex-wrap gap-1.5 px-3 py-2 bg-[#03101f] border-t border-cyan-400/10">
+                <button type="button" onclick="supportQuickReply('¿Cuáles son los precios?')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-900 text-sky-200 border border-cyan-400/25 hover:text-white hover:border-cyan-400/50 transition-colors cursor-pointer">Precios</button>
+                <button type="button" onclick="supportQuickReply('¿Qué medios de pago aceptan?')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-900 text-sky-200 border border-cyan-400/25 hover:text-white hover:border-cyan-400/50 transition-colors cursor-pointer">Medios de pago</button>
+                <button type="button" onclick="supportQuickReply('¿Cuánto tarda la entrega?')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-900 text-sky-200 border border-cyan-400/25 hover:text-white hover:border-cyan-400/50 transition-colors cursor-pointer">Entrega</button>
+                <button type="button" onclick="supportQuickReply('Quiero revisar el estado de mi pedido')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-900 text-sky-200 border border-cyan-400/25 hover:text-white hover:border-cyan-400/50 transition-colors cursor-pointer">Mi pedido</button>
+                <a href="https://wa.me/543854029322" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-400/30 hover:bg-emerald-500/20 transition-colors inline-flex items-center gap-1">
+                    <i class="fa-brands fa-whatsapp"></i> WhatsApp
+                </a>
+            </div>
+
+            <form onsubmit="sendSupportMessage(event)" class="flex items-center gap-2 px-3 py-2.5 bg-[#061a33] border-t border-cyan-400/15">
+                <input id="support-input" type="text" autocomplete="off" maxlength="300" placeholder="Escribí tu mensaje…"
+                    class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-950/80 border border-cyan-400/25 text-[13px] text-white placeholder-sky-200/40 focus:outline-none focus:border-cyan-400/60">
+                <button type="submit" aria-label="Enviar mensaje"
+                    class="flex-shrink-0 w-10 h-10 rounded-xl bg-[#00e5ff] hover:bg-cyan-300 text-slate-950 flex items-center justify-center transition-colors cursor-pointer">
+                    <i class="fa-solid fa-paper-plane text-sm"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL INTERMEDIO (PASO PREVIO): Elegir/confirmar entre las 3 opciones y decidir si confirma el pago -->
+    <div id="preconfirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+        <div class="ocean-card w-full max-w-lg rounded-2xl p-5 sm:p-6 space-y-5 border border-cyan-400/45 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-start justify-between gap-3 border-b border-cyan-400/15 pb-3.5">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-[#00e5ff]">
+                        Paso previo a confirmar • Free Fire
+                    </span>
+                    <h3 class="font-display font-bold text-2xl text-white leading-tight mt-0.5">
+                        ¿Confirmás que deseás realizar este pago?
+                    </h3>
+                </div>
+                <button type="button" onclick="closeModal('preconfirm-modal')"
+                    class="w-8 h-8 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-sky-200 flex items-center justify-center border border-cyan-400/25 cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Detalle completo de juego, jugador, ID, diamantes y precio -->
+            <div class="bg-slate-950/80 rounded-xl p-4 border border-cyan-400/25 space-y-2 text-xs sm:text-sm">
+                <div class="flex justify-between gap-2">
+                    <span class="text-sky-200/75">Juego:</span>
+                    <span class="font-bold text-[#00e5ff]">Free Fire</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                    <span class="text-sky-200/75">Nombre del jugador:</span>
+                    <span id="pre-player-name" class="font-bold text-white">-</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                    <span class="text-sky-200/75">ID del jugador:</span>
+                    <span id="pre-player-uid" class="font-mono font-bold text-white">-</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                    <span class="text-sky-200/75">Diamantes / Paquete:</span>
+                    <span id="pre-diamonds" class="font-bold text-[#00e5ff] text-right">-</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                    <span class="text-sky-200/75">Precio:</span>
+                    <span id="pre-price" class="font-bold text-emerald-300 text-right">-</span>
+                </div>
+            </div>
+
+            <!-- Selección de 1 de las 3 opciones permitidas -->
+            <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-sky-200/85 mb-2.5">
+                    Seleccioná o verificá el medio de pago:
+                </div>
+                <div id="preconfirm-methods-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+                <p id="preconfirm-method-detail" class="mt-2.5 text-xs text-cyan-100/85 bg-cyan-950/45 border border-cyan-400/20 rounded-xl p-3"></p>
+            </div>
+
+            <!-- Botones explícitos de decisión -->
+            <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 pt-1">
+                <button type="button" onclick="closeModal('preconfirm-modal')"
+                    class="px-4 py-3 rounded-xl font-semibold text-sm bg-slate-900 hover:bg-slate-800 text-sky-100 border border-cyan-400/30 transition-all cursor-pointer">
+                    No, volver atrás
+                </button>
+                <button type="button" onclick="confirmPaymentAndShowReceipt()"
+                    class="px-5 py-3 rounded-xl font-bold text-sm bg-[#00e5ff] hover:bg-cyan-300 text-slate-950 transition-all shadow-[0_6px_20px_rgba(0,229,255,0.3)] flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-check"></i>
+                    <span>Sí, confirmar pago</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL FINAL: Comprobante confirmado y envío directo a WhatsApp 543854029322 -->
+    <div id="receipt-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+        <div class="ocean-card w-full max-w-lg rounded-2xl p-5 sm:p-6 space-y-5 border border-cyan-400/45 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-start justify-between gap-3 border-b border-cyan-400/15 pb-3.5">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+                        Pago confirmado • Free Fire
+                    </span>
+                    <h3 class="font-display font-bold text-2xl text-white leading-tight mt-0.5">
+                        Resumen de orden generado
+                    </h3>
+                </div>
+                <button type="button" onclick="closeModal('receipt-modal')"
+                    class="w-8 h-8 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-sky-200 flex items-center justify-center border border-cyan-400/25 cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="bg-slate-950/80 rounded-xl p-4 border border-cyan-400/25 space-y-2 text-xs sm:text-sm">
+                <div class="flex justify-between gap-2">
+                    <span class="text-sky-200/75">Código de orden:</span>
+                    <span id="rec-order-code" class="font-mono font-bold text-[#00e5ff]">#PLX-000000</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                    <span class="text-sky-200/75">Juego:</span>
+                    <span class="font-bold text-[#00e5ff]">Free Fire</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                    <span class="text-sky-200/75">Nombre del jugador:</span>
+                    <span id="rec-player-name" class="font-bold text-white text-right">-</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                    <span class="text-sky-200/75">ID del jugador:</span>
+                    <span id="rec-player-uid" class="font-mono font-semibold text-white">-</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                    <span class="text-sky-200/75">Diamantes / Paquete:</span>
+                    <span id="rec-diamonds" class="font-bold text-[#00e5ff] text-right">-</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                    <span class="text-sky-200/75">Precio:</span>
+                    <span id="rec-price" class="font-bold text-emerald-300 text-right">-</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                    <span class="text-sky-200/75">Medio de pago:</span>
+                    <span id="rec-payment" class="font-semibold text-white text-right">-</span>
+                </div>
+                <div id="rec-note" class="pt-2 mt-1 border-t border-cyan-400/15 text-xs text-sky-100/85"></div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+                <button type="button" onclick="copyReceiptText()"
+                    class="flex-1 py-3 px-4 rounded-xl font-semibold text-sm bg-slate-900 hover:bg-slate-800 text-sky-100 border border-cyan-400/35 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-regular fa-copy text-[#00e5ff]"></i>
+                    <span id="copy-receipt-label">Copiar resumen</span>
+                </button>
+
+                <a id="wa-order-link" href="https://wa.me/543854029322" target="_blank" rel="noopener noreferrer"
+                    class="flex-1 py-3 px-4 rounded-xl font-bold text-sm bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition-all flex items-center justify-center gap-2 shadow-[0_6px_20px_rgba(16,185,129,0.3)]">
+                    <i class="fa-brands fa-whatsapp text-lg"></i>
+                    <span>Enviar al 543854029322</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        /* =====================================================================
+           EXPERIENCIA DE CARGA Y TRANSICIONES ENTRE PÁGINAS
+           ===================================================================== */
+        (function initPageExperience() {
+            // Fade de entrada
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => document.documentElement.classList.add('page-ready'));
+            });
+
+            // Pantalla de carga (logo + barra) al entrar/cambiar de página
+            const loader = document.getElementById('page-loader');
+            if (loader) {
+                const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                if (reduced) {
+                    loader.remove();
+                } else {
+                    let done = false;
+                    const finish = () => {
+                        if (done) return;
+                        done = true;
+                        loader.classList.add('is-hidden');
+                        setTimeout(() => loader.remove(), 700);
+                    };
+                    if (document.readyState === 'complete') setTimeout(finish, 800);
+                    else window.addEventListener('load', () => setTimeout(finish, 800));
+                    setTimeout(finish, 4000);
+                }
+            }
+
+            // Fade al navegar entre páginas internas
+            document.addEventListener('click', (e) => {
+                if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                const link = e.target.closest('a[href]');
+                if (!link || link.target === '_blank' || link.hasAttribute('download')) return;
+                const href = link.getAttribute('href');
+                if (!href || href.startsWith('#') || /^(https?:|mailto:|tel:|javascript:)/i.test(href)) return;
+                e.preventDefault();
+                document.body.classList.add('page-leaving');
+                setTimeout(() => { window.location.href = href; }, 240);
+            });
+
+            window.addEventListener('pageshow', (e) => {
+                if (e.persisted) document.body.classList.remove('page-leaving');
+            });
+        })();
+
+        /* =====================================================================
+           1. FONDO DE TORMENTA (CANVAS): NUBES A LA DERIVA + RAYOS OCASIONALES
+           ===================================================================== */
+        (function initStormBackdrop() {
+            const canvas = document.getElementById('storm-bg-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            // Modo liviano: con movimiento reducido se dibuja un cielo estático.
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const compactScreen = window.matchMedia('(max-width: 1024px)').matches;
+            const staticMode = reduceMotion;
+            const frameInterval = compactScreen ? 1000 / 24 : 1000 / 30;
+
+            let width = 0;
+            let height = 0;
+            let dpr = 1;
+            let tick = 0;
+            let lastFrameAt = 0;
+            let nextStrikeAt = 0;
+            let flash = 0;
+            let flashX = 0;
+            let flashY = 0;
+            let baseGrad = null;
+            let staticBolt = null;
+            const bolts = [];
+            const clouds = [];
+
+            function resizeStormCanvas() {
+                dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+                width = window.innerWidth;
+                height = window.innerHeight;
+                canvas.width = Math.floor(width * dpr);
+                canvas.height = Math.floor(height * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                baseGrad = ctx.createLinearGradient(0, 0, width * 0.28, height);
+                baseGrad.addColorStop(0, '#0b1e36');
+                baseGrad.addColorStop(0.38, '#061428');
+                baseGrad.addColorStop(0.72, '#030a17');
+                baseGrad.addColorStop(1, '#01050c');
+
+                clouds.length = 0;
+                const cloudCount = width > 900 ? 5 : 3;
+                for (let i = 0; i < cloudCount; i++) {
+                    clouds.push({
+                        x: Math.random() * width,
+                        y: -height * 0.15 + Math.random() * height * 0.6,
+                        r: (0.34 + Math.random() * 0.38) * Math.max(width, 640),
+                        speed: 5 + Math.random() * 9,
+                        alpha: 0.06 + Math.random() * 0.07
+                    });
+                }
+
+                staticBolt = jaggedPath(width * 0.64, -20, width * 0.56, height + 40, Math.max(width * 0.05, 26));
+                staticBolt.x = width * 0.64;
+                staticBolt.y = height * 0.14;
+            }
+
+            function jaggedPath(x1, y1, x2, y2, rough) {
+                const pts = [{ x: x1, y: y1 }];
+                const steps = 7 + Math.floor(Math.random() * 5);
+                for (let i = 1; i <= steps; i++) {
+                    const t = i / steps;
+                    const jitter = i === steps ? 0 : (Math.random() - 0.5) * rough * (1 - Math.abs(t - 0.5) * 0.9);
+                    pts.push({
+                        x: x1 + (x2 - x1) * t + jitter,
+                        y: y1 + (y2 - y1) * t + (i === steps ? 0 : (Math.random() - 0.5) * rough * 0.25)
+                    });
+                }
+                return pts;
+            }
+
+            function strokePath(pts) {
+                ctx.beginPath();
+                ctx.moveTo(pts[0].x, pts[0].y);
+                for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+                ctx.stroke();
+            }
+
+            function createBolt() {
+                const startX = width * (0.08 + Math.random() * 0.84);
+                const endX = Math.min(width * 1.15, Math.max(-width * 0.15, startX + (Math.random() - 0.5) * width * 0.9));
+                const endY = height + 40 + Math.random() * height * 0.08;
+                const main = jaggedPath(startX, -20, endX, endY, Math.max(width, height) * 0.07);
+
+                const branches = [];
+                const branchCount = 1 + Math.floor(Math.random() * 3);
+                for (let i = 0; i < branchCount; i++) {
+                    const anchor = main[1 + Math.floor(Math.random() * (main.length - 2))];
+                    const angle = Math.PI * 0.5 + (Math.random() - 0.5) * 1.9;
+                    const len = height * (0.1 + Math.random() * 0.18);
+                    const bx = anchor.x + Math.cos(angle) * len;
+                    const by = anchor.y + Math.sin(angle) * len * 0.75;
+                    branches.push(jaggedPath(anchor.x, anchor.y, bx, by, len * 0.3));
+                }
+
+                return {
+                    main,
+                    branches,
+                    start: performance.now(),
+                    life: 240 + Math.random() * 260,
+                    intensity: 0.55 + Math.random() * 0.35,
+                    x: startX,
+                    y: height * 0.18
+                };
+            }
+
+            function drawBolt(b, now) {
+                const t = (now - b.start) / b.life;
+                if (t >= 1) return false;
+
+                // Parpadeo natural: destello fuerte, pausa breve, caída suave.
+                let alpha = b.intensity;
+                if (t < 0.5) alpha = b.intensity;
+                else if (t < 0.64) alpha = b.intensity * 0.12;
+                else alpha = b.intensity * Math.max(0, 1 - (t - 0.64) / 0.36);
+
+                ctx.save();
+                ctx.globalAlpha = alpha * 0.5;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.shadowColor = 'rgba(150, 220, 255, 0.95)';
+                ctx.shadowBlur = 18;
+
+                ctx.strokeStyle = 'rgba(240, 251, 255, 0.96)';
+                ctx.lineWidth = 2.3;
+                strokePath(b.main);
+
+                ctx.strokeStyle = 'rgba(126, 212, 255, 0.72)';
+                ctx.lineWidth = 1.1;
+                b.branches.forEach(strokePath);
+
+                ctx.restore();
+                return true;
+            }
+
+            function drawClouds() {
+                clouds.forEach((c) => {
+                    const x = ((c.x + tick * c.speed) % (width + c.r * 2)) - c.r;
+                    const g = ctx.createRadialGradient(x, c.y, 0, x, c.y, c.r);
+                    g.addColorStop(0, `rgba(104, 158, 214, ${c.alpha})`);
+                    g.addColorStop(0.55, `rgba(64, 116, 176, ${(c.alpha * 0.5).toFixed(3)})`);
+                    g.addColorStop(1, 'rgba(30, 70, 120, 0)');
+                    ctx.fillStyle = g;
+                    ctx.fillRect(x - c.r, c.y - c.r, c.r * 2, c.r * 2);
+                });
+            }
+
+            window.addEventListener('resize', () => {
+                resizeStormCanvas();
+                if (staticMode) renderStormFrame(performance.now());
+            });
+
+            function renderStormFrame(timestamp) {
+                if (!staticMode) {
+                    if (timestamp - lastFrameAt < frameInterval) {
+                        requestAnimationFrame(renderStormFrame);
+                        return;
+                    }
+                    lastFrameAt = timestamp;
+                    tick += 0.016;
+                }
+
+                // Cielo de tormenta
+                ctx.fillStyle = baseGrad;
+                ctx.fillRect(0, 0, width, height);
+
+                drawClouds();
+
+                if (!staticMode) {
+                    const now = performance.now();
+
+                    // Rayos a intervalos aleatorios
+                    if (now >= nextStrikeAt) {
+                        const bolt = createBolt();
+                        bolts.push(bolt);
+                        if (Math.random() < 0.35) bolts.push(createBolt());
+                        flash = 0.28 + Math.random() * 0.3;
+                        flashX = bolt.x;
+                        flashY = bolt.y;
+                        nextStrikeAt = now + 2800 + Math.random() * 6500;
+                    }
+
+                    for (let i = bolts.length - 1; i >= 0; i--) {
+                        if (!drawBolt(bolts[i], now)) bolts.splice(i, 1);
+                    }
+
+                    // Resplandor del rayo sobre las nubes
+                    if (flash > 0.004) {
+                        const glow = ctx.createRadialGradient(flashX, flashY, 0, flashX, flashY, Math.max(width, height) * 0.8);
+                        glow.addColorStop(0, `rgba(196, 232, 255, ${flash})`);
+                        glow.addColorStop(0.45, `rgba(120, 190, 255, ${(flash * 0.4).toFixed(3)})`);
+                        glow.addColorStop(1, 'rgba(40, 90, 160, 0)');
+                        ctx.fillStyle = glow;
+                        ctx.fillRect(0, 0, width, height);
+                        flash *= 0.87;
+                    } else {
+                        flash = 0;
+                    }
+
+                    requestAnimationFrame(renderStormFrame);
+                } else {
+                    // Vista estática: un rayo tenue, sin animación
+                    ctx.save();
+                    ctx.globalAlpha = 0.1;
+                    ctx.lineCap = 'round';
+                    ctx.lineJoin = 'round';
+                    ctx.shadowColor = 'rgba(150, 220, 255, 0.7)';
+                    ctx.shadowBlur = 12;
+                    ctx.strokeStyle = 'rgba(225, 245, 255, 0.9)';
+                    ctx.lineWidth = 1.8;
+                    strokePath(staticBolt);
+                    ctx.restore();
+                }
+            }
+
+            resizeStormCanvas();
+            renderStormFrame(performance.now());
+        })();
+
+        /* =====================================================================
+           2. IDENTIDAD DEL PERSONAJE TÁCTICO + RAYOS AZULES DETRÁS + CARGA LOCAL
+           ===================================================================== */
+        let customCharacterObjectUrl = null;
+
+        function createOperatorEmblemSVG({ withLightning = false, uid = 'op' } = {}) {
+            return `
+            <svg viewBox="0 0 420 420" class="w-full h-full select-none" role="img" aria-label="Personaje táctico PLAZXS STORE">
+                <defs>
+                    <radialGradient id="discGrad-${uid}" cx="50%" cy="46%" r="50%">
+                        <stop offset="0%" stop-color="#072f5c"/>
+                        <stop offset="68%" stop-color="#031226"/>
+                        <stop offset="100%" stop-color="#010711"/>
+                    </radialGradient>
+
+                    <linearGradient id="ringCyan-${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#7df9ff"/>
+                        <stop offset="50%" stop-color="#00e5ff"/>
+                        <stop offset="100%" stop-color="#0284c7"/>
+                    </linearGradient>
+
+                    <linearGradient id="metalText-${uid}" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#ffffff"/>
+                        <stop offset="55%" stop-color="#bae6fd"/>
+                        <stop offset="100%" stop-color="#38bdf8"/>
+                    </linearGradient>
+
+                    <linearGradient id="coatGrad-${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#334155"/>
+                        <stop offset="55%" stop-color="#1e293b"/>
+                        <stop offset="100%" stop-color="#0f172a"/>
+                    </linearGradient>
+
+                    <filter id="arcGlow-${uid}" x="-35%" y="-35%" width="170%" height="170%">
+                        <feGaussianBlur stdDeviation="5" result="blur"/>
+                        <feMerge>
+                            <feMergeNode in="blur"/>
+                            <feMergeNode in="SourceGraphic"/>
+                        </feMerge>
+                    </filter>
+
+                    <path id="topTitleCurve-${uid}" d="M 52,212 A 158,158 0 0,1 368,212"/>
+                </defs>
+
+                <!-- Círculo base y aro neón cian -->
+                <circle cx="210" cy="210" r="196" fill="url(#discGrad-${uid})"/>
+                <circle cx="210" cy="210" r="192" fill="none" stroke="url(#ringCyan-${uid})" stroke-width="5" filter="url(#arcGlow-${uid})"/>
+                <circle cx="210" cy="210" r="182" fill="none" stroke="rgba(0,229,255,0.24)" stroke-width="1.5"/>
+
+                ${withLightning ? `
+                <!-- Rayos azules animados pasando por detrás del personaje -->
+                <g class="lightning-arc" filter="url(#arcGlow-${uid})">
+                    <polyline points="24,124 84,142 66,164 134,178 106,198 160,208" fill="none" stroke="#00e5ff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <polyline points="24,124 84,142 66,164 134,178" fill="none" stroke="#e0f2fe" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
+                <g class="lightning-arc lightning-arc-b" filter="url(#arcGlow-${uid})">
+                    <polyline points="396,118 334,138 352,158 286,174 316,194 262,206" fill="none" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <polyline points="396,118 334,138 352,158 286,174" fill="none" stroke="#e0f2fe" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
+                <g class="lightning-arc lightning-arc-c" filter="url(#arcGlow-${uid})">
+                    <polyline points="58,248 112,226 102,246 156,228" fill="none" stroke="#00e5ff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <polyline points="362,248 308,226 318,246 264,228" fill="none" stroke="#00e5ff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
+                ` : `
+                <path d="M 112,220 Q 152,150 210,145 Q 268,150 308,220" fill="none" stroke="rgba(0,229,255,0.45)" stroke-width="4" stroke-linecap="round"/>
+                `}
+
+                <!-- Aura de energía azul detrás de los hombros -->
+                <path d="M 122,258 C 102,228 116,192 134,178 C 128,198 140,206 146,192 C 142,216 154,234 150,258 Z" fill="rgba(0,229,255,0.45)"/>
+                <path d="M 298,258 C 318,228 304,192 286,178 C 292,198 280,206 274,192 C 278,216 266,234 270,258 Z" fill="rgba(0,229,255,0.45)"/>
+
+                <!-- Chaqueta táctica oscura con detalles amarillos -->
+                <path d="M 118,302 C 122,250 152,222 210,222 C 268,222 298,250 302,302 L 296,312 L 124,312 Z" fill="url(#coatGrad-${uid})" stroke="#0f172a" stroke-width="3"/>
+                <path d="M 172,222 L 184,254 L 236,254 L 248,222 Z" fill="#1e293b" stroke="#00e5ff" stroke-width="1.5"/>
+                <rect x="198" y="230" width="24" height="6" rx="2" fill="#eab308"/>
+                <rect x="130" y="256" width="14" height="5" rx="2" fill="#eab308"/>
+                <rect x="276" y="256" width="14" height="5" rx="2" fill="#eab308"/>
+                <text x="143" y="284" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="7.5" fill="#e2e8f0">FREE FIRE</text>
+                <text x="277" y="284" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="7.5" fill="#cbd5e1">TACTICA</text>
+
+                <!-- Pasamontañas, auriculares y ojos azules brillantes -->
+                <ellipse cx="210" cy="166" rx="44" ry="50" fill="#1e293b" stroke="#0f172a" stroke-width="3"/>
+                <path d="M 164,166 C 164,126 256,126 256,166" fill="none" stroke="#334155" stroke-width="8" stroke-linecap="round"/>
+                <rect x="153" y="148" width="18" height="36" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.8"/>
+                <rect x="249" y="148" width="18" height="36" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.8"/>
+                <path d="M 254,178 Q 246,198 222,198" fill="none" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="220" cy="198" r="4" fill="#00e5ff"/>
+
+                <path d="M 176,154 L 244,154 L 240,174 L 180,174 Z" fill="#090d16"/>
+                <path d="M 175,150 L 208,160 L 210,158 L 212,160 L 245,150" fill="none" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round"/>
+
+                <ellipse cx="193" cy="163" rx="8" ry="5.5" fill="#00e5ff" filter="url(#arcGlow-${uid})"/>
+                <ellipse cx="227" cy="163" rx="8" ry="5.5" fill="#00e5ff" filter="url(#arcGlow-${uid})"/>
+                <circle cx="193" cy="163" r="2.5" fill="#ffffff"/>
+                <circle cx="227" cy="163" r="2.5" fill="#ffffff"/>
+
+                <!-- Rifle táctico y guantes -->
+                <g transform="translate(0, 8)">
+                    <path d="M 112,248 L 154,254 L 160,274 L 116,272 Z" fill="#1e293b" stroke="#0f172a" stroke-width="2.5"/>
+                    <rect x="154" y="252" width="84" height="20" rx="3" fill="#334155" stroke="#0f172a" stroke-width="2.5"/>
+                    <path d="M 196,272 L 214,272 L 222,306 L 202,308 Z" fill="#1e293b" stroke="#0f172a" stroke-width="2.5"/>
+                    <path d="M 174,252 L 178,239 L 216,239 L 222,252 Z" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+                    <rect x="192" y="242" width="12" height="5" rx="1" fill="#eab308"/>
+                    <rect x="238" y="255" width="52" height="12" rx="2" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+                    <rect x="290" y="258" width="44" height="6" rx="1" fill="#475569" stroke="#0f172a" stroke-width="1.5"/>
+                </g>
+
+                <ellipse cx="176" cy="274" rx="15" ry="11" fill="#1e293b" stroke="#0f172a" stroke-width="2.5"/>
+                <circle cx="172" cy="272" r="3" fill="#eab308"/>
+                <ellipse cx="256" cy="272" rx="14" ry="10" fill="#1e293b" stroke="#0f172a" stroke-width="2.5"/>
+
+                <!-- Tipografía PLAZXS / STORE / DIAMANTES FF -->
+                <text font-family="Rajdhani, sans-serif" font-weight="700" font-size="42" letter-spacing="4"
+                    fill="url(#metalText-${uid})" stroke="#03162b" stroke-width="3" paint-order="stroke" filter="url(#arcGlow-${uid})">
+                    <textPath href="#topTitleCurve-${uid}" startOffset="50%" text-anchor="middle">PLAZXS</textPath>
+                </text>
+
+                <rect x="86" y="302" width="248" height="44" rx="8" fill="#041933" stroke="url(#ringCyan-${uid})" stroke-width="2.5" filter="url(#arcGlow-${uid})"/>
+                <text x="210" y="333" text-anchor="middle" font-family="Rajdhani, sans-serif" font-weight="700" font-size="33" letter-spacing="4"
+                    fill="url(#metalText-${uid})" stroke="#020b18" stroke-width="2" paint-order="stroke">
+                    STORE
+                </text>
+
+                <rect x="116" y="349" width="188" height="24" rx="6" fill="#072c56" stroke="#00e5ff" stroke-width="1.8"/>
+                <text x="210" y="365" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="12.5" letter-spacing="2" fill="#e0f2fe">
+                    DIAMANTES FF
+                </text>
+            </svg>`;
+        }
+
+        function renderAllEmblemSlots() {
+            const headerBox = document.getElementById('header-emblem-box');
+            const summaryBox = document.getElementById('summary-emblem-box');
+            const heroBox = document.getElementById('hero-character-showcase');
+            const navIconHtml = '<img src="diam-nav.png" alt="PLAZXS STORE" class="w-full h-full object-contain" decoding="async">';
+
+            if (customCharacterObjectUrl) {
+                const imgHtml = `<img src="${customCharacterObjectUrl}" alt="Personaje PLAZXS STORE" class="w-full h-full object-cover" onerror="restoreDefaultCharacter()">`;
+                if (headerBox) headerBox.innerHTML = navIconHtml;
+                if (summaryBox) summaryBox.innerHTML = imgHtml;
+                if (heroBox) {
+                    heroBox.innerHTML = `
+                        <div class="relative w-full aspect-square rounded-full overflow-hidden border-2 border-[#00e5ff] shadow-[0_0_32px_rgba(0,229,255,0.35)] bg-slate-950">
+                            <img src="${customCharacterObjectUrl}" alt="Personaje PLAZXS STORE" class="w-full h-full object-cover" onerror="restoreDefaultCharacter()">
+                        </div>`;
+                }
+            } else {
+                if (headerBox) headerBox.innerHTML = navIconHtml;
+                if (summaryBox) summaryBox.innerHTML = createOperatorEmblemSVG({ withLightning: false, uid: 's' });
+                if (heroBox) {
+                    heroBox.innerHTML = `
+                        <div class="relative w-full aspect-square flex items-center justify-center">
+                            ${createOperatorEmblemSVG({ withLightning: true, uid: 'hero' })}
+                        </div>`;
+                }
+            }
+        }
+
+        function handleLocalCharacterFile(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            if (customCharacterObjectUrl && customCharacterObjectUrl.startsWith('blob:')) {
+                URL.revokeObjectURL(customCharacterObjectUrl);
+            }
+            customCharacterObjectUrl = URL.createObjectURL(file);
+            document.getElementById('btn-restore-character').classList.remove('hidden');
+            renderAllEmblemSlots();
+        }
+
+        function restoreDefaultCharacter() {
+            if (customCharacterObjectUrl && customCharacterObjectUrl.startsWith('blob:')) {
+                URL.revokeObjectURL(customCharacterObjectUrl);
+            }
+            customCharacterObjectUrl = null;
+            const input = document.getElementById('local-character-input');
+            if (input) input.value = '';
+            document.getElementById('btn-restore-character').classList.add('hidden');
+            renderAllEmblemSlots();
+        }
+
+        /* =====================================================================
+           3. PAQUETES, PRECIOS EXACTOS Y MEDIOS DE PAGO (SOLO 3)
+           ===================================================================== */
+        const USD_RATE = 1200;
+
+        const PACKAGES = [
+            { id: 'd-110', type: 'diamonds', title: '110 Diamantes', diamondsLabel: '110 Diamantes', bonusText: '100 + 10 bonus', priceARS: 1850, badge: '' },
+            { id: 'd-220', type: 'diamonds', title: '220 Diamantes', diamondsLabel: '220 Diamantes', bonusText: '200 + 20 bonus', priceARS: 3500, badge: '' },
+            { id: 'd-341', type: 'diamonds', title: '341 Diamantes', diamondsLabel: '341 Diamantes', bonusText: '310 + 31 bonus', priceARS: 5700, badge: '' },
+            { id: 'd-451', type: 'diamonds', title: '451 Diamantes', diamondsLabel: '451 Diamantes', bonusText: '410 + 41 bonus', priceARS: 7420, badge: 'Popular' },
+            { id: 'd-572', type: 'diamonds', title: '572 Diamantes', diamondsLabel: '572 Diamantes', bonusText: '520 + 52 bonus', priceARS: 9700, badge: '' },
+            { id: 'd-682', type: 'diamonds', title: '682 Diamantes', diamondsLabel: '682 Diamantes', bonusText: '620 + 62 bonus', priceARS: 11450, badge: '' },
+            { id: 'd-1166', type: 'diamonds', title: '1.166 Diamantes', diamondsLabel: '1.166 Diamantes', bonusText: '1.060 + 106 bonus', priceARS: 17450, badge: 'Destacado' },
+            { id: 'd-1738', type: 'diamonds', title: '1.738 Diamantes', diamondsLabel: '1.738 Diamantes', bonusText: '1.580 + 158 bonus', priceARS: 27250, badge: '' },
+            { id: 'd-2398', type: 'diamonds', title: '2.398 Diamantes', diamondsLabel: '2.398 Diamantes', bonusText: '2.180 + 218 bonus', priceARS: 34000, badge: 'Mayor pack' },
+            { id: 'c-semanal', type: 'cards', title: 'Tarjeta Semanal', diamondsLabel: 'Tarjeta Semanal', bonusText: 'Diamantes diarios + recompensas', priceARS: 4200, badge: '7 días' },
+            { id: 'c-mensual', type: 'cards', title: 'Tarjeta Mensual', diamondsLabel: 'Tarjeta Mensual', bonusText: 'Diamantes diarios + pase VIP', priceARS: 18500, badge: '30 días' }
+        ];
+
+        // Únicamente las 3 opciones solicitadas: Mercado Pago, Ualá y WhatsApp 543854029322
+        const PAYMENT_OPTIONS = [
+            {
+                id: 'mercadopago',
+                name: 'Mercado Pago',
+                icon: 'fa-solid fa-wallet',
+                detail: 'Aboná por Mercado Pago y confirmá tu comprobante por WhatsApp al 543854029322.'
+            },
+            {
+                id: 'uala',
+                name: 'Ualá',
+                icon: 'fa-solid fa-credit-card',
+                detail: 'Aboná con Ualá y enviá el detalle de tu recarga al WhatsApp 543854029322.'
+            },
+            {
+                id: 'whatsapp',
+                name: 'WhatsApp 543854029322',
+                icon: 'fa-brands fa-whatsapp',
+                detail: 'Coordiná y confirmá el pago directamente por WhatsApp al 543854029322.'
+            }
+        ];
+
+        const RECENT_RECHARGES = [
+            { playerName: 'Lucas_FF', uid: '2948105721', game: 'Free Fire', packId: 'd-220', packText: '220 Diamantes • $3.500 ARS' },
+            { playerName: 'ValenSDE', uid: '4819203465', game: 'Free Fire', packId: 'd-451', packText: '451 Diamantes • $7.420 ARS' },
+            { playerName: 'MateoPlazx', uid: '7392814059', game: 'Free Fire', packId: 'c-semanal', packText: 'Tarjeta Semanal • $4.200 ARS' }
+        ];
+
+        const KNOWN_IDS = {
+            '2948105721': 'Lucas_FF',
+            '4819203465': 'ValenSDE',
+            '7392814059': 'MateoPlazx',
+            '1849203847': 'Santi_FF',
+            '5529104832': 'Cami_PRO'
+        };
+
+        const NICK_PREFIXES = ['Axel', 'Dante', 'Kira', 'Nox', 'Ryu', 'Zed', 'Lio', 'Vex'];
+        const NICK_SUFFIXES = ['_FF', '77', '_PRO', 'SDE', '_X', '99'];
+
+        let currencyMode = 'ARS';
+        let activeTab = 'diamonds';
+        let selectedPackId = 'd-110';
+        let selectedPayId = 'mercadopago';
+        let customNameEdited = false;
+        let currentReceiptData = null;
+
+        function fmtARS(ars) {
+            return '$' + Math.round(ars).toLocaleString('es-AR') + ' ARS';
+        }
+
+        function fmtUSD(ars) {
+            return '$' + (ars / USD_RATE).toFixed(2) + ' USD';
+        }
+
+        function fmtMainPrice(ars) {
+            return currencyMode === 'ARS' ? fmtARS(ars) : fmtUSD(ars);
+        }
+
+        function fmtAltPrice(ars) {
+            return currencyMode === 'ARS' ? `≈ ${fmtUSD(ars)}` : `≈ ${fmtARS(ars)}`;
+        }
+
+        function getSelectedPack() {
+            return PACKAGES.find(p => p.id === selectedPackId) || PACKAGES[0];
+        }
+
+        function getSelectedPay() {
+            return PAYMENT_OPTIONS.find(m => m.id === selectedPayId) || PAYMENT_OPTIONS[0];
+        }
+
+        function setCurrency(nextCurrency) {
+            currencyMode = nextCurrency;
+            const btnArs = document.getElementById('btn-currency-ars');
+            const btnUsd = document.getElementById('btn-currency-usd');
+
+            if (btnArs && btnUsd) {
+                if (nextCurrency === 'ARS') {
+                    btnArs.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-[#00e5ff] text-slate-950 cursor-pointer';
+                    btnUsd.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-sky-200 hover:text-white cursor-pointer';
+                } else {
+                    btnUsd.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-[#00e5ff] text-slate-950 cursor-pointer';
+                    btnArs.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-sky-200 hover:text-white cursor-pointer';
+                }
+            }
+
+            const refTag = document.getElementById('reference-currency-tag');
+            if (refTag) {
+                refTag.textContent = nextCurrency === 'ARS' ? 'Precios en ARS $' : 'Precios en USD $';
+            }
+
+            renderPackagesGrid();
+            renderPriceReference();
+            updateSummaryBox();
+        }
+
+        function toggleAccountMenu(event) {
+            event.stopPropagation();
+            closeMobileMenu();
+            const menu = document.getElementById('account-menu');
+            if (!menu) return;
+            menu.classList.toggle('hidden');
+        }
+
+        function closeAccountMenu() {
+            const menu = document.getElementById('account-menu');
+            if (menu) menu.classList.add('hidden');
+        }
+
+        // =====================================================================
+        // CUENTA (Supabase Auth): registro/inicio de sesión por código al correo
+        // =====================================================================
+        const SUPABASE_URL = 'https://gxfcaerjeptvcduvhpus.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_m2iLZuYTXcnCKB9UV78R0w_KqZv2ePh';
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        let authMode = 'register'; // 'register' | 'login'
+        let pendingAuthEmail = '';
+
+        function setAuthMessage(id, msg) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            if (!msg) { el.textContent = ''; el.classList.add('hidden'); return; }
+            el.textContent = msg;
+            el.classList.remove('hidden');
+        }
+
+        function openAuthModal(mode) {
+            authMode = mode === 'login' ? 'login' : 'register';
+            closeAccountMenu();
+            closeMobileMenu();
+            const modal = document.getElementById('auth-modal');
+            if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+            setAuthMessage('auth-form-error', '');
+            setAuthMessage('auth-code-error', '');
+            document.getElementById('auth-step-form')?.classList.remove('hidden');
+            document.getElementById('auth-step-code')?.classList.add('hidden');
+            syncAuthModalUI();
+        }
+
+        function closeAuthModal() {
+            const modal = document.getElementById('auth-modal');
+            if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+        }
+
+        function toggleAuthMode() {
+            openAuthModal(authMode === 'register' ? 'login' : 'register');
+        }
+
+        function syncAuthModalUI() {
+            const isRegister = authMode === 'register';
+            document.getElementById('auth-title').textContent = isRegister ? 'Crear cuenta' : 'Iniciar sesión';
+            document.getElementById('auth-subtitle').textContent = isRegister
+                ? 'Te enviamos un código a tu correo para verificar tu cuenta.'
+                : 'Te enviamos un código a tu correo para entrar.';
+            document.getElementById('auth-register-fields').classList.toggle('hidden', !isRegister);
+            document.getElementById('auth-switch-text').textContent = isRegister ? '¿Ya tenés cuenta?' : '¿No tenés cuenta?';
+            document.getElementById('auth-switch-btn').textContent = isRegister ? 'Iniciar sesión' : 'Registrarse';
+            document.getElementById('auth-send-btn').textContent = 'Enviar código';
+        }
+
+        async function submitAuthForm() {
+            setAuthMessage('auth-form-error', '');
+            const email = (document.getElementById('auth-email').value || '').trim().toLowerCase();
+            const nombre = (document.getElementById('auth-nombre').value || '').trim();
+            const apellido = (document.getElementById('auth-apellido').value || '').trim();
+            const telefono = (document.getElementById('auth-telefono').value || '').trim();
+
+            if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                setAuthMessage('auth-form-error', 'Ingresá un correo electrónico válido.');
+                return;
+            }
+            if (authMode === 'register') {
+                if (!nombre || !apellido) { setAuthMessage('auth-form-error', 'Completá tu nombre y apellido.'); return; }
+                if (!telefono) { setAuthMessage('auth-form-error', 'Ingresá tu número de teléfono.'); return; }
+            }
+
+            const btn = document.getElementById('auth-send-btn');
+            btn.disabled = true;
+            btn.textContent = 'Enviando...';
+
+            const options = { shouldCreateUser: true };
+            if (authMode === 'register') {
+                options.data = { nombre, apellido, telefono, full_name: (nombre + ' ' + apellido).trim() };
+            }
+
+            const { error } = await supabaseClient.auth.signInWithOtp({ email, options });
+            btn.disabled = false;
+            btn.textContent = 'Enviar código';
+
+            if (error) {
+                setAuthMessage('auth-form-error', 'No se pudo enviar el código: ' + (error.message || 'intentá de nuevo.'));
+                return;
+            }
+
+            pendingAuthEmail = email;
+            window.__pendingProfile = { nombre, apellido, telefono, email };
+            document.getElementById('auth-code-email').textContent = email;
+            document.getElementById('auth-code').value = '';
+            setAuthMessage('auth-code-error', '');
+            document.getElementById('auth-step-form').classList.add('hidden');
+            document.getElementById('auth-step-code').classList.remove('hidden');
+            document.getElementById('auth-code').focus();
+        }
+
+        function backToAuthForm() {
+            document.getElementById('auth-step-code').classList.add('hidden');
+            document.getElementById('auth-step-form').classList.remove('hidden');
+            setAuthMessage('auth-code-error', '');
+        }
+
+        async function verifyAuthCode() {
+            setAuthMessage('auth-code-error', '');
+            const token = (document.getElementById('auth-code').value || '').trim();
+            if (!token) { setAuthMessage('auth-code-error', 'Ingresá el código que recibiste por correo.'); return; }
+
+            const btn = document.getElementById('auth-verify-btn');
+            btn.disabled = true;
+            btn.textContent = 'Verificando...';
+
+            const { data, error } = await supabaseClient.auth.verifyOtp({
+                email: pendingAuthEmail,
+                token,
+                type: 'email'
+            });
+
+            btn.disabled = false;
+            btn.textContent = 'Verificar y entrar';
+
+            if (error) {
+                setAuthMessage('auth-code-error', 'Código inválido o vencido. Revisalo e intentá de nuevo.');
+                return;
+            }
+
+            // Guardar perfil (si hay datos)
+            try {
+                const user = data?.user;
+                const profile = window.__pendingProfile || {};
+                if (user) {
+                    await supabaseClient.from('profiles').upsert({
+                        id: user.id,
+                        email: pendingAuthEmail,
+                        nombre: profile.nombre || user.user_metadata?.nombre || '',
+                        apellido: profile.apellido || user.user_metadata?.apellido || '',
+                        telefono: profile.telefono || user.user_metadata?.telefono || '',
+                        updated_at: new Date().toISOString()
+                    }, { onConflict: 'id' });
+                }
+            } catch (e) {
+                // No bloquea el login si falla el guardado de perfil
+                console.warn('No se pudo guardar el perfil:', e);
+            }
+
+            closeAuthModal();
+            await refreshAuthUI();
+        }
+
+        async function handleLogout() {
+            await supabaseClient.auth.signOut();
+            closeAccountMenu();
+            await refreshAuthUI();
+        }
+
+        async function refreshAuthUI() {
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            const guest = document.getElementById('account-menu-guest');
+            const userBox = document.getElementById('account-menu-user');
+            const title = document.getElementById('account-menu-title');
+            const sub = document.getElementById('account-menu-sub');
+            const label = document.querySelector('#btn-account-menu span:not(.sm\\:hidden):not(.hidden)') || document.querySelector('#btn-account-menu span');
+
+            if (session?.user) {
+                const meta = session.user.user_metadata || {};
+                const nombre = meta.nombre || (meta.full_name || '').split(' ')[0] || 'Mi cuenta';
+                if (guest) guest.classList.add('hidden');
+                if (userBox) userBox.classList.remove('hidden');
+                if (title) title.textContent = 'Hola, ' + nombre;
+                if (sub) sub.textContent = session.user.email || '';
+                // Actualizar texto del botón (desktop/mobile labels)
+                const spans = document.querySelectorAll('#btn-account-menu span');
+                spans.forEach(s => { if (s.textContent.trim() === 'Mi cuenta' || s.textContent.trim() === 'Cuenta') s.textContent = nombre.split(' ')[0]; });
+            } else {
+                if (guest) guest.classList.remove('hidden');
+                if (userBox) userBox.classList.add('hidden');
+                if (title) title.textContent = 'Accedé a tu cuenta';
+                if (sub) sub.textContent = 'Compras y seguimiento más rápido';
+                const spans = document.querySelectorAll('#btn-account-menu span');
+                spans.forEach(s => {
+                    if (s.classList.contains('sm:hidden')) s.textContent = 'Cuenta';
+                    else if (!s.classList.contains('hidden')) s.textContent = 'Mi cuenta';
+                });
+            }
+        }
+
+        // Mantener compatibilidad por si queda alguna llamada vieja
+        function openAccountAction(action) { openAuthModal(action); }
+
+        supabaseClient.auth.onAuthStateChange(() => { refreshAuthUI(); });
+        refreshAuthUI();
+
+        function toggleMobileMenu(event) {
+            event.stopPropagation();
+            closeAccountMenu();
+            const menu = document.getElementById('mobile-menu');
+            if (!menu) return;
+            menu.classList.toggle('hidden');
+            const icon = document.getElementById('btn-mobile-menu')?.querySelector('i');
+            if (icon) icon.className = menu.classList.contains('hidden') ? 'fa-solid fa-bars' : 'fa-solid fa-xmark';
+        }
+
+        function closeMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            if (menu) menu.classList.add('hidden');
+            const icon = document.getElementById('btn-mobile-menu')?.querySelector('i');
+            if (icon) icon.className = 'fa-solid fa-bars';
+        }
+
+        document.querySelectorAll('#mobile-menu a').forEach((link) => {
+            link.addEventListener('click', closeMobileMenu);
+        });
+
+        // Chat de soporte en línea
+        let supportChatBooted = false;
+
+        function syncSupportChatViewport() {
+            const chat = document.getElementById('support-chat');
+            if (!chat || chat.classList.contains('hidden')) return;
+            const vv = window.visualViewport;
+            if (!vv) return;
+            const keyboard = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+            if (keyboard > 60) {
+                // Teclado abierto: fijar el chat dentro del viewport visible (evita el salto).
+                const h = Math.max(220, Math.round(vv.height - 16));
+                chat.style.position = 'fixed';
+                chat.style.top = Math.round(vv.offsetTop + 8) + 'px';
+                chat.style.bottom = 'auto';
+                chat.style.height = h + 'px';
+                chat.style.maxHeight = h + 'px';
+            } else {
+                chat.style.position = '';
+                chat.style.top = '';
+                chat.style.bottom = '';
+                chat.style.height = '';
+                chat.style.maxHeight = '';
+            }
+        }
+
+        function toggleSupportChat(event) {
+            if (event) event.stopPropagation();
+            closeMobileMenu();
+            const chat = document.getElementById('support-chat');
+            const fab = document.getElementById('support-fab');
+            if (!chat) return;
+            const willOpen = chat.classList.contains('hidden');
+            chat.classList.toggle('hidden');
+            if (fab) fab.classList.toggle('hidden', willOpen);
+            if (willOpen) {
+                if (!supportChatBooted) {
+                    supportChatBooted = true;
+                    appendSupportMessage('agent', '¡Hola! 👋 Soy el soporte de PLAZXS STORE. ¿En qué te puedo ayudar?');
+                }
+                syncSupportChatViewport();
+                setTimeout(() => { document.getElementById('support-input')?.focus(); syncSupportChatViewport(); }, 120);
+            } else {
+                chat.style.position = '';
+                chat.style.top = '';
+                chat.style.bottom = '';
+                chat.style.height = '';
+                chat.style.maxHeight = '';
+            }
+        }
+
+        function closeSupportChat() {
+            const chat = document.getElementById('support-chat');
+            const fab = document.getElementById('support-fab');
+            if (chat) {
+                chat.classList.add('hidden');
+                chat.style.position = '';
+                chat.style.top = '';
+                chat.style.bottom = '';
+                chat.style.height = '';
+                chat.style.maxHeight = '';
+            }
+            if (fab) fab.classList.remove('hidden');
+        }
+
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', syncSupportChatViewport);
+            window.visualViewport.addEventListener('scroll', syncSupportChatViewport);
+        }
+        window.addEventListener('scroll', syncSupportChatViewport, { passive: true });
+
+        function appendSupportMessage(role, text) {
+            const box = document.getElementById('support-messages');
+            if (!box) return;
+            const row = document.createElement('div');
+            row.className = role === 'user' ? 'flex justify-end' : 'flex justify-start';
+
+            const bubble = document.createElement('div');
+            bubble.className = role === 'user'
+                ? 'max-w-[82%] px-3 py-2 rounded-2xl rounded-br-sm bg-cyan-500/20 border border-cyan-400/30 text-sm text-white whitespace-pre-line'
+                : 'max-w-[82%] px-3 py-2 rounded-2xl rounded-bl-sm bg-slate-900 border border-cyan-400/15 text-sm text-sky-100 whitespace-pre-line';
+            bubble.textContent = text;
+
+            row.appendChild(bubble);
+            box.appendChild(row);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function getSupportReply(text) {
+            const t = (text || '').toLowerCase();
+            if (t.includes('precio') || t.includes('cuanto') || t.includes('cuánto') || t.includes('sale')) {
+                return 'Los precios los ves en la sección “Packs”. Elegí el pack y te muestra el total antes de pagar.';
+            }
+            if (t.includes('pago') || t.includes('pagar') || t.includes('mercado') || t.includes('uala') || t.includes('ualá')) {
+                return 'Aceptamos Mercado Pago, Ualá y también coordinación por WhatsApp (543854029322).';
+            }
+            if (t.includes('demora') || t.includes('tarda') || t.includes('entrega') || t.includes('llega')) {
+                return 'La entrega suele ser rápida una vez confirmado el pago. Si necesitás, te confirmamos por WhatsApp.';
+            }
+            if (t.includes('pedido') || t.includes('orden') || t.includes('compra') || t.includes('estado')) {
+                return 'Para revisar tu pedido escribinos por WhatsApp al 543854029322 con tu ID y el comprobante.';
+            }
+            if (t.includes('hola') || t.includes('buen')) {
+                return '¡Hola! Contame qué necesitás y te ayudo.';
+            }
+            return 'Gracias por tu mensaje. Si querés atención inmediata, también podés escribirnos por WhatsApp al 543854029322.';
+        }
+
+        function sendSupportMessage(event) {
+            event.preventDefault();
+            const input = document.getElementById('support-input');
+            const text = (input?.value || '').trim();
+            if (!text) return;
+            appendSupportMessage('user', text);
+            input.value = '';
+            setTimeout(() => appendSupportMessage('agent', getSupportReply(text)), 450);
+        }
+
+        function supportQuickReply(text) {
+            const input = document.getElementById('support-input');
+            if (input) input.value = text;
+            sendSupportMessage({ preventDefault() {} });
+        }
+
+        document.addEventListener('click', (e) => {
+            const menu = document.getElementById('account-menu');
+            const btn = document.getElementById('btn-account-menu');
+            if (menu && btn && !menu.contains(e.target) && !btn.contains(e.target)) {
+                menu.classList.add('hidden');
+            }
+            const mobileMenu = document.getElementById('mobile-menu');
+            const mobileBtn = document.getElementById('btn-mobile-menu');
+            if (mobileMenu && mobileBtn && !mobileMenu.contains(e.target) && !mobileBtn.contains(e.target)) {
+                closeMobileMenu();
+            }
+            const chat = document.getElementById('support-chat');
+            const fab = document.getElementById('support-fab');
+            if (chat && !chat.classList.contains('hidden') && !chat.contains(e.target) && !(fab && fab.contains(e.target))) {
+                closeSupportChat();
+            }
+        });
+
+        function switchPackageTab(tab) {
+            activeTab = tab;
+            const btnDiamonds = document.getElementById('tab-btn-diamonds');
+            const btnCards = document.getElementById('tab-btn-cards');
+
+            if (tab === 'diamonds') {
+                btnDiamonds.className = 'flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-cyan-500/25 text-white border border-cyan-400/40 cursor-pointer';
+                btnCards.className = 'flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-sky-200 hover:text-white cursor-pointer';
+            } else {
+                btnCards.className = 'flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-cyan-500/25 text-white border border-cyan-400/40 cursor-pointer';
+                btnDiamonds.className = 'flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-sky-200 hover:text-white cursor-pointer';
+            }
+
+            renderPackagesGrid();
+        }
+
+        function renderPackagesGrid() {
+            const grid = document.getElementById('packages-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            const list = PACKAGES.filter(p => p.type === activeTab);
+            list.forEach((pkg) => {
+                const isSelected = pkg.id === selectedPackId;
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = `pkg-tile ocean-card-sub rounded-2xl p-4 text-left flex flex-col justify-between gap-3 cursor-pointer ${isSelected ? 'selected' : ''}`;
+                card.onclick = () => {
+                    selectedPackId = pkg.id;
+                    renderPackagesGrid();
+                    renderPriceReference();
+                    updateSummaryBox();
+                };
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-start justify-between gap-2">
+                            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#00e5ff]">
+                                <i class="${pkg.type === 'diamonds' ? 'fa-regular fa-gem' : 'fa-regular fa-id-card'}"></i>
+                                <span>${pkg.type === 'diamonds' ? 'Diamantes' : 'Tarjeta'}</span>
+                            </span>
+                            ${pkg.badge ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-400/20 text-cyan-200 border border-cyan-300/35">${pkg.badge}</span>` : ''}
+                        </div>
+                        <div class="font-display font-bold text-2xl text-white mt-2 leading-tight">${pkg.diamondsLabel}</div>
+                        <div class="text-xs text-sky-200/75 mt-0.5">${pkg.bonusText}</div>
+                    </div>
+
+                    <div class="pt-3 border-t border-cyan-400/15 flex items-baseline justify-between gap-2">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-sky-200/70">Precio:</span>
+                        <div class="text-right">
+                            <div class="font-display font-bold text-xl text-[#00e5ff] leading-none">${fmtMainPrice(pkg.priceARS)}</div>
+                            <div class="text-[11px] text-sky-200/65 mt-0.5">${fmtAltPrice(pkg.priceARS)}</div>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function renderPriceReference() {
+            const container = document.getElementById('price-reference-grid');
+            if (!container) return;
+            container.innerHTML = '';
+
+            PACKAGES.forEach((pkg) => {
+                const active = pkg.id === selectedPackId;
+                const item = document.createElement('button');
+                item.type = 'button';
+                item.className = `px-3 py-2.5 rounded-xl border text-left flex items-center justify-between gap-2 transition-all cursor-pointer ${
+                    active
+                        ? 'bg-cyan-500/20 border-[#00e5ff] text-white'
+                        : 'bg-slate-950/70 hover:bg-slate-900 border-cyan-400/15 text-sky-100'
+                }`;
+                item.onclick = () => {
+                    selectedPackId = pkg.id;
+                    if (pkg.type !== activeTab) {
+                        switchPackageTab(pkg.type);
+                    } else {
+                        renderPackagesGrid();
+                    }
+                    renderPriceReference();
+                    updateSummaryBox();
+                };
+
+                item.innerHTML = `
+                    <div class="truncate">
+                        <span class="font-bold text-white">${pkg.diamondsLabel}</span>
+                        <span class="text-sky-200/70 ml-1">(${pkg.bonusText})</span>
+                    </div>
+                    <span class="font-bold text-[#00e5ff] flex-shrink-0">${fmtMainPrice(pkg.priceARS)}</span>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function renderPaymentOptions() {
+            const grid = document.getElementById('payment-options-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            PAYMENT_OPTIONS.forEach((method) => {
+                const isSelected = method.id === selectedPayId;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `pay-tile ocean-card-sub rounded-2xl p-4 text-left flex flex-col justify-between gap-2.5 cursor-pointer ${isSelected ? 'selected' : ''}`;
+                btn.onclick = () => {
+                    selectedPayId = method.id;
+                    renderPaymentOptions();
+                    updateSummaryBox();
+                };
+
+                btn.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-400/35 flex items-center justify-center text-[#00e5ff] text-base">
+                            <i class="${method.icon}"></i>
+                        </span>
+                        <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${isSelected ? 'bg-[#00e5ff] text-slate-950' : 'bg-slate-900 text-sky-200/75'}">
+                            ${isSelected ? 'Elegido' : 'Disponible'}
+                        </span>
+                    </div>
+                    <div>
+                        <div class="font-bold text-sm text-white">${method.name}</div>
+                        <div class="text-xs text-sky-200/70 mt-0.5 leading-snug">${method.detail}</div>
+                    </div>
+                `;
+                grid.appendChild(btn);
+            });
+        }
+
+        /* =====================================================================
+           4. DETECCIÓN AUTOMÁTICA A LA DERECHA AL INGRESAR EL ID (FREE FIRE)
+           ===================================================================== */
+        function generatePlayerNameForId(uid) {
+            if (!/^\d{6,14}$/.test(uid)) return '';
+            if (KNOWN_IDS[uid]) return KNOWN_IDS[uid];
+
+            let acc = 0;
+            for (let i = 0; i < uid.length; i++) {
+                acc = (acc * 31 + uid.charCodeAt(i)) >>> 0;
+            }
+            const prefix = NICK_PREFIXES[acc % NICK_PREFIXES.length];
+            const suffix = NICK_SUFFIXES[(acc >> 3) % NICK_SUFFIXES.length];
+            const num = String((acc % 89) + 10);
+            return `${prefix}${num}${suffix}`;
+        }
+
+        function syncRightSidePlayerDisplay(uid) {
+            const nameInput = document.getElementById('player-name');
+            const rightNameEl = document.getElementById('right-player-name');
+            const rightDetailEl = document.getElementById('right-player-detail');
+            const rightBadgeEl = document.getElementById('right-game-badge');
+            const validIcon = document.getElementById('uid-valid-icon');
+            const statusText = document.getElementById('uid-status-text');
+
+            if (/^\d{6,14}$/.test(uid)) {
+                const autoName = generatePlayerNameForId(uid);
+                if (!customNameEdited) {
+                    nameInput.value = autoName;
+                }
+                const shownName = customNameEdited && nameInput.value.trim() ? nameInput.value.trim() : autoName;
+
+                validIcon.classList.remove('hidden');
+                statusText.textContent = `ID ${uid} válido • Juego: Free Fire.`;
+                statusText.className = 'mt-2.5 text-xs text-emerald-300';
+
+                rightNameEl.textContent = shownName;
+                rightNameEl.className = 'font-bold text-base text-[#00e5ff] truncate';
+                rightDetailEl.textContent = `Juego: Free Fire • ID: ${uid}`;
+                rightBadgeEl.textContent = 'Free Fire • Listo';
+                rightBadgeEl.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/35';
+            } else {
+                validIcon.classList.add('hidden');
+                if (!customNameEdited) {
+                    nameInput.value = '';
+                }
+
+                if (uid.length > 0) {
+                    statusText.textContent = `Escribí al menos 6 dígitos para ver el nombre y Free Fire a la derecha (${uid.length}/6).`;
+                    statusText.className = 'mt-2.5 text-xs text-sky-200/75';
+                    rightDetailEl.textContent = `Juego: Free Fire • ID parcial: ${uid}`;
+                } else {
+                    statusText.textContent = 'Ingresá de 6 a 14 dígitos numéricos para mostrar el nombre y Free Fire a la derecha.';
+                    statusText.className = 'mt-2.5 text-xs text-sky-200/70';
+                    rightDetailEl.textContent = 'Juego: Free Fire • Sin ID ingresado';
+                }
+
+                const manualVal = nameInput.value.trim();
+                if (customNameEdited && manualVal) {
+                    rightNameEl.textContent = manualVal;
+                    rightNameEl.className = 'font-bold text-base text-white truncate';
+                } else {
+                    rightNameEl.textContent = 'Esperando ID válido...';
+                    rightNameEl.className = 'font-bold text-base text-sky-200/70 truncate';
+                }
+                rightBadgeEl.textContent = 'Free Fire';
+                rightBadgeEl.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-[#00e5ff] border border-cyan-400/30';
+            }
+        }
+
+        function handleUidChange(input) {
+            input.value = input.value.replace(/\D/g, '');
+            syncRightSidePlayerDisplay(input.value);
+            updateSummaryBox();
+        }
+
+        function handleManualNameChange(input) {
+            const trimmed = input.value.trim();
+            customNameEdited = trimmed.length > 0;
+            const uid = document.getElementById('player-uid').value.trim();
+            syncRightSidePlayerDisplay(uid);
+            updateSummaryBox();
+        }
+
+        function verifyPlayerId() {
+            const uidInput = document.getElementById('player-uid');
+            const nameInput = document.getElementById('player-name');
+            const statusText = document.getElementById('uid-status-text');
+            const uid = uidInput.value.trim();
+
+            if (!/^\d{6,14}$/.test(uid)) {
+                statusText.textContent = 'Ingresá un ID de Free Fire de 6 a 14 números.';
+                statusText.className = 'mt-2.5 text-xs text-rose-300';
+                uidInput.focus();
+                return;
+            }
+
+            if (!customNameEdited || nameInput.value.trim().length < 2) {
+                customNameEdited = false;
+                nameInput.value = generatePlayerNameForId(uid);
+            }
+
+            syncRightSidePlayerDisplay(uid);
+            document.getElementById('validation-alert').classList.add('hidden');
+            updateSummaryBox();
+        }
+
+        function renderRecentRecharges() {
+            const strip = document.getElementById('recent-recharges-strip');
+            if (!strip) return;
+            strip.innerHTML = '';
+
+            RECENT_RECHARGES.forEach((item) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'p-3 rounded-xl bg-slate-950/75 hover:bg-slate-900 border border-cyan-400/20 hover:border-[#00e5ff]/60 text-left transition-all cursor-pointer';
+                btn.onclick = () => {
+                    const uidInput = document.getElementById('player-uid');
+                    const nameInput = document.getElementById('player-name');
+                    uidInput.value = item.uid;
+                    nameInput.value = item.playerName;
+                    customNameEdited = true;
+
+                    const matchedPack = PACKAGES.find(p => p.id === item.packId);
+                    if (matchedPack) {
+                        selectedPackId = matchedPack.id;
+                        if (matchedPack.type !== activeTab) {
+                            switchPackageTab(matchedPack.type);
+                        } else {
+                            renderPackagesGrid();
+                        }
+                        renderPriceReference();
+                    }
+
+                    syncRightSidePlayerDisplay(item.uid);
+                    updateSummaryBox();
+                };
+
+                btn.innerHTML = `
+                    <div class="flex items-center justify-between gap-1 text-xs">
+                        <span class="font-bold text-white truncate">${item.playerName}</span>
+                        <span class="text-[10px] font-bold text-[#00e5ff] flex-shrink-0">${item.game}</span>
+                    </div>
+                    <div class="text-[11px] font-mono text-sky-200/75 mt-0.5">ID: ${item.uid}</div>
+                    <div class="text-[11px] text-emerald-300 font-semibold mt-0.5 truncate">${item.packText}</div>
+                `;
+                strip.appendChild(btn);
+            });
+        }
+
+        function updateSummaryBox() {
+            const playerName = document.getElementById('player-name').value.trim();
+            const uid = document.getElementById('player-uid').value.trim();
+            const pkg = getSelectedPack();
+            const pay = getSelectedPay();
+
+            const sumName = document.getElementById('sum-player-name');
+            const sumUid = document.getElementById('sum-player-uid');
+
+            if (playerName) {
+                sumName.textContent = playerName;
+                sumName.className = 'font-bold text-white text-right truncate max-w-[180px]';
+            } else {
+                sumName.textContent = 'Sin ingresar';
+                sumName.className = 'font-bold text-amber-300 text-right truncate max-w-[180px]';
+            }
+
+            if (uid) {
+                sumUid.textContent = uid;
+                sumUid.className = 'font-mono font-semibold text-white';
+            } else {
+                sumUid.textContent = 'Sin ingresar';
+                sumUid.className = 'font-mono font-semibold text-amber-300';
+            }
+
+            document.getElementById('sum-diamonds').textContent = `${pkg.diamondsLabel} (${pkg.bonusText})`;
+            document.getElementById('sum-payment').textContent = pay.name;
+            document.getElementById('sum-price-main').textContent = fmtMainPrice(pkg.priceARS);
+            document.getElementById('sum-price-alt').textContent = fmtAltPrice(pkg.priceARS);
+        }
+
+        /* =====================================================================
+           5. CONFIRMACIÓN DE PAGO EN DOS PASOS Y COMPROBANTE FINAL
+           ===================================================================== */
+        function openModal(modalId) {
+            const el = document.getElementById(modalId);
+            if (!el) return;
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+
+        function closeModal(modalId) {
+            const el = document.getElementById(modalId);
+            if (!el) return;
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        function renderPreconfirmMethods() {
+            const grid = document.getElementById('preconfirm-methods-grid');
+            const detailBox = document.getElementById('preconfirm-method-detail');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            PAYMENT_OPTIONS.forEach((method) => {
+                const active = method.id === selectedPayId;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                    active
+                        ? 'bg-cyan-500/25 border-[#00e5ff] text-white'
+                        : 'bg-slate-950/75 hover:bg-slate-900 border-cyan-400/20 text-sky-200'
+                }`;
+                btn.onclick = () => {
+                    selectedPayId = method.id;
+                    renderPaymentOptions();
+                    renderPreconfirmMethods();
+                    updateSummaryBox();
+                };
+
+                btn.innerHTML = `
+                    <div class="flex items-center gap-2 font-bold text-xs sm:text-sm">
+                        <i class="${method.icon} text-[#00e5ff]"></i>
+                        <span class="truncate">${method.name}</span>
+                    </div>
+                `;
+                grid.appendChild(btn);
+            });
+
+            if (detailBox) {
+                detailBox.textContent = getSelectedPay().detail;
+            }
+        }
+
+        function openPreConfirmationModal() {
+            const uidInput = document.getElementById('player-uid');
+            const nameInput = document.getElementById('player-name');
+            const alertBox = document.getElementById('validation-alert');
+            const alertText = document.getElementById('validation-alert-text');
+
+            const uid = uidInput.value.trim();
+            if (!/^\d{6,14}$/.test(uid)) {
+                alertText.textContent = 'Ingresá un ID de Free Fire de 6 a 14 números antes de proceder al pago.';
+                alertBox.classList.remove('hidden');
+                uidInput.focus();
+                return;
+            }
+
+            const playerName = nameInput.value.trim() || generatePlayerNameForId(uid);
+            nameInput.value = playerName;
+            alertBox.classList.add('hidden');
+
+            const pkg = getSelectedPack();
+            document.getElementById('pre-player-name').textContent = playerName;
+            document.getElementById('pre-player-uid').textContent = uid;
+            document.getElementById('pre-diamonds').textContent = `${pkg.diamondsLabel} (${pkg.bonusText})`;
+            document.getElementById('pre-price').textContent = `${fmtMainPrice(pkg.priceARS)} (${fmtAltPrice(pkg.priceARS)})`;
+
+            renderPreconfirmMethods();
+            openModal('preconfirm-modal');
+        }
+
+        function confirmPaymentAndShowReceipt() {
+            const uid = document.getElementById('player-uid').value.trim();
+            const playerName = document.getElementById('player-name').value.trim() || generatePlayerNameForId(uid);
+            const pkg = getSelectedPack();
+            const pay = getSelectedPay();
+            const orderCode = `#PLX-${Math.floor(100000 + Math.random() * 900000)}`;
+            const fullPrice = `${fmtMainPrice(pkg.priceARS)} (${fmtAltPrice(pkg.priceARS)})`;
+
+            currentReceiptData = {
+                orderCode,
+                game: 'Free Fire',
+                playerName,
+                uid,
+                diamonds: `${pkg.diamondsLabel} (${pkg.bonusText})`,
+                price: fullPrice,
+                paymentName: pay.name,
+                detail: pay.detail
+            };
+
+            document.getElementById('rec-order-code').textContent = orderCode;
+            document.getElementById('rec-player-name').textContent = playerName;
+            document.getElementById('rec-player-uid').textContent = uid;
+            document.getElementById('rec-diamonds').textContent = currentReceiptData.diamonds;
+            document.getElementById('rec-price').textContent = fullPrice;
+            document.getElementById('rec-payment').textContent = pay.name;
+            document.getElementById('rec-note').textContent = pay.detail;
+
+            const message = encodeURIComponent(
+                `Hola PLAZXS STORE! Confirmo mi recarga ${orderCode}:\n` +
+                `- Juego: Free Fire\n` +
+                `- Jugador: ${playerName}\n` +
+                `- ID: ${uid}\n` +
+                `- Diamantes / Paquete: ${currentReceiptData.diamonds}\n` +
+                `- Precio: ${fullPrice}\n` +
+                `- Medio de pago: ${pay.name}`
+            );
+            document.getElementById('wa-order-link').href = `https://wa.me/543854029322?text=${message}`;
+
+            const copyLabel = document.getElementById('copy-receipt-label');
+            if (copyLabel) copyLabel.textContent = 'Copiar resumen';
+
+            closeModal('preconfirm-modal');
+            openModal('receipt-modal');
+        }
+
+        function copyReceiptText() {
+            if (!currentReceiptData) return;
+            const textToCopy =
+                `PLAZXS STORE - Orden ${currentReceiptData.orderCode}\n` +
+                `Juego: ${currentReceiptData.game}\n` +
+                `Jugador: ${currentReceiptData.playerName}\n` +
+                `ID: ${currentReceiptData.uid}\n` +
+                `Diamantes / Paquete: ${currentReceiptData.diamonds}\n` +
+                `Precio: ${currentReceiptData.price}\n` +
+                `Medio de pago: ${currentReceiptData.paymentName}\n` +
+                `WhatsApp: 543854029322`;
+
+            const area = document.createElement('textarea');
+            area.value = textToCopy;
+            document.body.appendChild(area);
+            area.select();
+            try {
+                document.execCommand('copy');
+                const copyLabel = document.getElementById('copy-receipt-label');
+                if (copyLabel) copyLabel.textContent = 'Copiado';
+            } catch (err) {
+                console.error('Error al copiar:', err);
+            }
+            document.body.removeChild(area);
+        }
+
+        // Arranque inicial
+        window.addEventListener('DOMContentLoaded', () => {
+            renderAllEmblemSlots();
+            renderRecentRecharges();
+            renderPackagesGrid();
+            renderPriceReference();
+            renderPaymentOptions();
+            updateSummaryBox();
+        });
+    </script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            });
+        }
+    </script>
+</body>
+</html>
