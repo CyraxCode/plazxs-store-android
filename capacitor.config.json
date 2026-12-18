@@ -1,0 +1,9 @@
+{
+  "appId": "com.plazxs.store",
+  "appName": "PLAZXS STORE",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  }
+}
